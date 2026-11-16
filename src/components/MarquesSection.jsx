@@ -1,21 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "motion/react";
 import { ArrowLeft, ArrowUpLeft } from "lucide-react";
 import { MARQUES_DATA } from "@/data/marques";
 
 export default function MarquesSection() {
   const { items } = MARQUES_DATA;
-  const previewItems = items.slice(0, 4);
+
+  // On duplique la liste pour créer une boucle infinie sans coupure
+  const marqueeItems = [...items, ...items];
 
   return (
     <section
       dir="rtl"
-      className="section-padding bg-white/30 border-y border-border"
+      className="section-padding bg-white/30 border-y border-border overflow-hidden"
     >
+      {/* Header */}
       <div className="container-luxury">
-        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
           <div>
             <span className="badge badge-accent border border-copper/20 mb-3 px-4 py-1.5 font-heading text-xs text-forest">
@@ -34,22 +35,25 @@ export default function MarquesSection() {
             <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
           </Link>
         </div>
+      </div>
 
-        {/* Full-Logo Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {previewItems.map((item, idx) => (
-            <motion.a
-              key={item.id}
+      {/* Infinite Auto-Scroll Marquee (Right to Left) */}
+      <div className="relative w-full" dir="ltr">
+        {/* Subtle Edge Fade Masks */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 sm:w-28 bg-gradient-to-r from-ivory to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 sm:w-28 bg-gradient-to-l from-ivory to-transparent" />
+
+        <div className="flex w-max gap-6 py-2 animate-marquee-rtl hover:[animation-play-state:paused]">
+          {marqueeItems.map((item, idx) => (
+            <a
+              key={`${item.id}-${idx}`}
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: idx * 0.08 }}
-              className="group relative overflow-hidden rounded-[var(--radius-xl)] bg-white border border-border shadow-[var(--shadow-soft)] hover:border-copper/60 hover:shadow-[var(--shadow-card)] transition-all duration-300 flex flex-col"
+              dir="rtl"
+              className="group relative w-[250px] sm:w-[280px] shrink-0 overflow-hidden rounded-[var(--radius-xl)] bg-white border border-border shadow-[var(--shadow-soft)] hover:border-copper/60 hover:shadow-[var(--shadow-card)] transition-all duration-300 flex flex-col"
             >
-              {/* Large Logo Area (Takes most of the card) */}
+              {/* Large Logo Area */}
               <div className="relative aspect-[4/3.6] w-full bg-ivory/60 flex items-center justify-center p-8 overflow-hidden">
                 {item.logoUrl ? (
                   <img
@@ -75,7 +79,7 @@ export default function MarquesSection() {
                   {item.name}
                 </h3>
               </div>
-            </motion.a>
+            </a>
           ))}
         </div>
       </div>
