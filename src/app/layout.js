@@ -14,11 +14,7 @@ export default function RootLayout({ children }) {
     <html lang="ar" dir="rtl">
 
       <body className="relative">
-        
-      <WhatsAppButton/>
-        <Header/>
         {children}
-        <Footer/>
         </body>
     </html>
   );

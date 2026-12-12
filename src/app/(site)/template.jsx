@@ -42,7 +42,7 @@ export default function Template({ children }) {
           }}
           className="absolute inset-0 flex flex-col items-center justify-center gap-3"
         >
-          <div className="flex items-center gap-2 font-heading text-base sm:text-lg font-bold tracking-[0.22em]">
+          <div className="flex items-center flex-row-reverse gap-2 font-heading text-base sm:text-lg font-bold tracking-[0.22em]">
             <span className="text-ivory">SERVICE</span>
             <span className="text-copper">MARQUE</span>
           </div>
