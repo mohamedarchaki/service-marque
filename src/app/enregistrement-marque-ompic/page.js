@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+
+import Link from "next/link";
+import Image from 'next/image'
 import {
   ArrowLeft,
   Award,
@@ -25,6 +28,7 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 /* =========================================
    DATA
@@ -209,17 +213,16 @@ export default function BrandRegistrationLanding() {
       {/* 02. Header minimal (sans menu : page d'atterrissage Google Ads) */}
       <header className="sticky top-0 z-40 border-b border-border bg-ivory/90 backdrop-blur-md">
         <div className="container-luxury flex h-16 sm:h-20 items-center justify-between">
-          <a href="#" className="group flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-forest text-copper transition-colors group-hover:bg-primary-hover">
-              <Award className="h-5 w-5" />
-            </span>
-            <span>
-              <span className="block font-heading text-lg sm:text-xl font-bold leading-none text-forest" dir="ltr">
-                SERVICEMARQUE
-              </span>
-              <span className="font-arabic text-[11px] text-walnut/60">حماية العلامات التجارية بالمغرب</span>
-            </span>
-          </a>
+           {/* Logo */}
+          <Link href="/enregistrement-marque-ompic" className="flex w-50 h-10 relative items-center gap-3 shrink-0 group">
+            <div className="">
+                <Image
+            src="/images/ServiceMarqueLogo.png"
+            fill
+            alt="Service Marque Logo"
+             />  
+            </div>
+          </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <a
@@ -672,17 +675,7 @@ export default function BrandRegistrationLanding() {
       </footer>
 
       {/* Bouton WhatsApp flottant */}
-      <a
-        href={waLink("السلام عليكم، أريد الاستفسار حول تسجيل علامة تجارية")}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="تواصل عبر واتساب"
-        className="fixed bottom-5 left-5 z-50 flex items-center gap-2.5 rounded-full bg-[#25D366] p-3.5 text-white shadow-2xl transition-transform hover:scale-105 sm:px-5"
-      >
-        <span className="absolute inset-0 -z-10 rounded-full bg-[#25D366]/60 motion-safe:animate-ping [animation-duration:2.5s]" />
-        <MessageCircle className="h-6 w-6 fill-current" />
-        <span className="hidden font-heading text-sm font-semibold sm:inline">استشارة فورية عبر واتساب</span>
-      </a>
+      <WhatsAppButton/>
 
       {/* Modale de confirmation */}
       <AnimatePresence>
