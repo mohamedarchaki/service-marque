@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 import Link from "next/link";
-import Image from 'next/image'
+import Image from "next/image";
 import {
   ArrowLeft,
   Award,
@@ -148,8 +148,9 @@ const FAQS = [
   },
 ];
 
+// RESPONSIVE: text-base sur mobile (16px) pour éviter le zoom automatique d'iOS au focus
 const inputCls =
-  "input-luxury !rounded-[var(--radius-md)] !py-3 !text-sm font-medium bg-white";
+  "input-luxury !rounded-[var(--radius-md)] !py-3 !text-base sm:!text-sm font-medium bg-white";
 const labelCls = "block font-heading text-[11px] font-semibold text-walnut/80 mb-1.5";
 
 /* =========================================
@@ -194,12 +195,13 @@ export default function BrandRegistrationLanding() {
   };
 
   return (
-    <main dir="rtl" className="bg-ivory scroll-smooth selection:bg-forest selection:text-ivory">
+    // RESPONSIVE: overflow-x-clip évite tout scroll horizontal sans casser le header sticky
+    <main dir="rtl" className="bg-ivory scroll-smooth overflow-x-clip selection:bg-forest selection:text-ivory">
       {/* 01. Barre de confiance */}
-      <div className="bg-forest text-ivory border-b border-ivory/10 px-4 py-2.5">
-        <div className="container-luxury flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-[12px] sm:text-[13px]">
+      <div className="bg-forest text-ivory border-b border-ivory/10 px-3 sm:px-4 py-2.5">
+        <div className="container-luxury flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-center text-[11px] sm:text-[13px]">
           <span className="flex items-center gap-1.5 font-heading font-medium text-copper">
-            <ShieldCheck className="h-4 w-4" />
+            <ShieldCheck className="h-4 w-4 shrink-0" />
             تمثيل قانوني وإيداع رسمي لدى OMPIC
           </span>
           <span className="font-arabic text-ivory/80">فحص مجاني لتوفر اسم علامتك التجارية قبل الدفع</span>
@@ -212,15 +214,21 @@ export default function BrandRegistrationLanding() {
 
       {/* 02. Header minimal (sans menu : page d'atterrissage Google Ads) */}
       <header className="sticky top-0 z-40 border-b border-border bg-ivory/90 backdrop-blur-md">
-        <div className="container-luxury flex h-16 sm:h-20 items-center justify-between">
-           {/* Logo */}
-          <Link href="/enregistrement-marque-ompic" className="flex w-50 h-10 relative items-center gap-3 shrink-0 group">
+        <div className="container-luxury flex h-16 sm:h-20 items-center justify-between gap-2">
+          {/* Logo */}
+          <Link
+            href="/enregistrement-marque-ompic"
+            className="group relative flex h-10 w-28 min-[400px]:w-36 sm:w-50 shrink-0 items-center gap-3"
+          >
             <div className="">
-                <Image
-            src="/images/ServiceMarqueLogo.png"
-            fill
-            alt="Service Marque Logo"
-             />  
+              <Image
+                src="/images/ServiceMarqueLogo.png"
+                fill
+                priority
+                sizes="(max-width: 400px) 112px, (max-width: 640px) 144px, 200px"
+                className="object-contain object-right"
+                alt="Service Marque Logo"
+              />
             </div>
           </Link>
 
@@ -229,12 +237,15 @@ export default function BrandRegistrationLanding() {
               href={waLink("السلام عليكم، أريد الاستفسار حول تسجيل علامة تجارية")}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-ghost hidden sm:inline-flex !py-2.5"
+              className="btn btn-ghost hidden! sm:inline-flex !py-2.5"
             >
               <PhoneCall className="h-4 w-4 text-copper" />
               <span dir="ltr">{PHONE_LABEL}</span>
             </a>
-            <a href="#check-brand" className="btn btn-secondary !px-4 sm:!px-6 !py-2.5">
+            <a
+              href="#check-brand"
+              className="btn btn-secondary !gap-1.5 !px-3 sm:!px-6 !py-2.5 !text-xs sm:!text-[13px] whitespace-nowrap"
+            >
               <span>افحص علامتك مجاناً</span>
               <ArrowLeft className="h-4 w-4" />
             </a>
@@ -243,22 +254,22 @@ export default function BrandRegistrationLanding() {
       </header>
 
       {/* 03. Hero + formulaire de capture */}
-      <section className="relative overflow-hidden bg-forest text-ivory pt-10 pb-16 sm:pt-16 sm:pb-24">
+      <section className="relative overflow-hidden bg-forest text-ivory pt-8 pb-14 sm:pt-16 sm:pb-24">
         <div className="pointer-events-none absolute -top-32 right-0 h-96 w-96 rounded-full bg-copper/15 blur-3xl" />
         <div className="container-luxury relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-7 space-y-6"
+              className="lg:col-span-7 space-y-5 sm:space-y-6"
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-copper/40 bg-copper/15 px-4 py-1.5 font-heading text-xs text-copper">
-                <span className="h-2 w-2 rounded-full bg-copper motion-safe:animate-ping" />
+              <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-copper/40 bg-copper/15 px-3 sm:px-4 py-1.5 font-heading text-[11px] leading-snug sm:text-xs text-copper">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-copper motion-safe:animate-ping" />
                 متاح للمقاولات (SARL) والمقاولين الذاتيين والأفراد
               </span>
 
-              <h1 className="heading-display text-4xl sm:text-5xl lg:text-[56px] font-bold leading-[1.35] text-ivory">
+              <h1 className="heading-display text-[28px] min-[400px]:text-3xl sm:text-5xl lg:text-[56px] font-bold leading-[1.4] sm:leading-[1.35] text-ivory">
                 سجّل واحمِ علامتك التجارية رسمياً لدى OMPIC في 48 ساعة
               </h1>
 
@@ -267,7 +278,7 @@ export default function BrandRegistrationLanding() {
                 الأسبقية، تحديد فئات نيس، وإيداع الملف رسمياً عن بعد دون الحاجة لتنقلك.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pt-1 sm:pt-2">
                 {HERO_POINTS.map(({ icon: Icon, text }) => (
                   <div
                     key={text}
@@ -276,12 +287,12 @@ export default function BrandRegistrationLanding() {
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-copper/20 text-copper">
                       <Icon className="h-[18px] w-[18px]" />
                     </span>
-                    <span className="font-arabic text-sm font-medium text-ivory/95">{text}</span>
+                    <span className="font-arabic text-[13px] sm:text-sm font-medium text-ivory/95">{text}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 border-t border-ivory/10 pt-5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-ivory/10 pt-5">
                 <div className="flex text-copper">
                   {[...Array(5)].map((_, i) => (
                     <Star key={i} className="h-4 w-4 fill-current" />
@@ -298,17 +309,17 @@ export default function BrandRegistrationLanding() {
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-5 scroll-mt-28"
+              className="lg:col-span-5 scroll-mt-24 sm:scroll-mt-28"
             >
-              <div className="relative rounded-[var(--radius-xl)] bg-ivory p-6 sm:p-8 text-foreground shadow-[var(--shadow-card)] border border-border">
-                <span className="absolute -top-3.5 left-6 rounded-full bg-copper px-4 py-1 font-heading text-[11px] font-bold text-white shadow-md">
+              <div className="relative rounded-[var(--radius-xl)] bg-ivory p-5 pt-7 sm:p-8 text-foreground shadow-[var(--shadow-card)] border border-border">
+                <span className="absolute -top-3.5 left-5 sm:left-6 rounded-full bg-copper px-4 py-1 font-heading text-[11px] font-bold text-white shadow-md">
                   خدمة فحص مجانية 100%
                 </span>
 
-                <h2 className="heading-display text-2xl sm:text-[28px] text-forest leading-snug">
+                <h2 className="heading-display text-[22px] sm:text-[28px] text-forest leading-snug">
                   تحقق من توفر علامتك الآن
                 </h2>
-                <p className="font-arabic mt-2 mb-6 text-xs sm:text-[13px] leading-relaxed text-walnut/70">
+                <p className="font-arabic mt-2 mb-5 sm:mb-6 text-xs sm:text-[13px] leading-relaxed text-walnut/70">
                   أدخل اسم علامتك وسيتواصل معك مستشارنا بنتيجة الفحص في قواعد بيانات OMPIC خلال أقل من ساعة.
                 </p>
 
@@ -331,14 +342,14 @@ export default function BrandRegistrationLanding() {
 
                   <div>
                     <label htmlFor="packageChoice" className={labelCls}>نوع الحماية المطلوبة *</label>
-                    <select id="packageChoice" value={form.pkg} onChange={setField("pkg")} className={inputCls}>
+                    <select id="packageChoice" value={form.pkg} onChange={setField("pkg")} className={`${inputCls} truncate`}>
                       {PACKAGE_OPTIONS.map((o) => (
                         <option key={o.value} value={o.value}>{o.label}</option>
                       ))}
                     </select>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-3">
                     <div>
                       <label htmlFor="clientName" className={labelCls}>الاسم الكامل *</label>
                       <input
@@ -356,6 +367,7 @@ export default function BrandRegistrationLanding() {
                       <input
                         id="clientPhone"
                         type="tel"
+                        inputMode="tel"
                         required
                         dir="ltr"
                         value={form.phone}
@@ -366,13 +378,13 @@ export default function BrandRegistrationLanding() {
                     </div>
                   </div>
 
-                  <button type="submit" className="btn btn-primary w-full !py-4 !text-sm">
-                    <MessageCircle className="h-5 w-5" />
+                  <button type="submit" className="btn btn-primary w-full !px-4 !py-4 !text-[13px] sm:!text-sm">
+                    <MessageCircle className="h-5 w-5 shrink-0" />
                     <span>احصل على نتيجة الفحص عبر واتساب</span>
                   </button>
 
-                  <p className="flex items-center justify-center gap-2 font-arabic text-[11px] text-walnut/60">
-                    <Lock className="h-3.5 w-3.5 text-copper" />
+                  <p className="flex items-center justify-center gap-2 text-center font-arabic text-[11px] text-walnut/60">
+                    <Lock className="h-3.5 w-3.5 shrink-0 text-copper" />
                     سرية تامة لاسم مشروعك وفق القانون المغربي 09-08
                   </p>
                 </form>
@@ -383,11 +395,11 @@ export default function BrandRegistrationLanding() {
       </section>
 
       {/* 04. Comparaison */}
-      <section className="section-padding !py-14 sm:!py-20 bg-secondary/50 border-b border-border">
+      <section className="section-padding !py-12 sm:!py-20 bg-secondary/50 border-b border-border">
         <div className="container-luxury max-w-5xl">
-          <div className="mx-auto mb-12 max-w-3xl text-center">
+          <div className="mx-auto mb-10 sm:mb-12 max-w-3xl text-center">
             <span className="section-label mb-3">لماذا تختار ServiceMarque؟</span>
-            <h2 className="heading-display text-3xl sm:text-4xl text-forest leading-[1.35]">
+            <h2 className="heading-display text-[26px] sm:text-4xl text-forest leading-[1.4] sm:leading-[1.35]">
               الفرق بين الإيداع الفردي والإيداع عبر خبرائنا
             </h2>
             <p className="text-body mt-3 text-sm sm:text-base text-walnut/80">
@@ -396,14 +408,14 @@ export default function BrandRegistrationLanding() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
-            <div className="rounded-[var(--radius-xl)] border border-border bg-white/85 p-8 sm:p-10">
-              <div className="mb-6 flex items-center justify-between border-b border-border pb-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-8 items-stretch">
+            <div className="rounded-[var(--radius-xl)] border border-border bg-white/85 p-5 sm:p-10">
+              <div className="mb-6 flex flex-col items-start gap-3 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-red-500/10 text-red-600">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-red-500/10 text-red-600">
                     <TriangleAlert className="h-5 w-5" />
                   </span>
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-walnut/85">الإيداع الفردي بدون خبرة</h3>
+                  <h3 className="font-display text-lg sm:text-2xl font-bold text-walnut/85">الإيداع الفردي بدون خبرة</h3>
                 </div>
                 <span className="shrink-0 rounded-full bg-red-500/10 px-3 py-1 font-heading text-[11px] font-medium text-red-700">
                   مخاطرة عالية
@@ -421,15 +433,15 @@ export default function BrandRegistrationLanding() {
               </ul>
             </div>
 
-            <div className="relative overflow-hidden rounded-[var(--radius-xl)] border-2 border-copper bg-forest p-8 sm:p-10 text-ivory shadow-[var(--shadow-card)]">
+            <div className="relative overflow-hidden rounded-[var(--radius-xl)] border-2 border-copper bg-forest p-5 sm:p-10 text-ivory shadow-[var(--shadow-card)]">
               <div className="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full bg-copper/20 blur-3xl" />
               <div className="relative z-10">
-                <div className="mb-6 flex items-center justify-between border-b border-ivory/15 pb-5">
+                <div className="mb-6 flex items-center justify-between gap-3 border-b border-ivory/15 pb-5">
                   <div>
                     <span className="mb-1 block font-heading text-[11px] text-copper">الخيار الآمن والمضمون</span>
-                    <h3 className="font-display text-xl sm:text-2xl font-bold">الإنابة عبر ServiceMarque</h3>
+                    <h3 className="font-display text-lg sm:text-2xl font-bold">الإنابة عبر ServiceMarque</h3>
                   </div>
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-copper/40 bg-copper/20 text-copper">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-copper/40 bg-copper/20 text-copper">
                     <ShieldCheck className="h-5 w-5" />
                   </span>
                 </div>
@@ -450,11 +462,11 @@ export default function BrandRegistrationLanding() {
       </section>
 
       {/* 05. Tarifs */}
-      <section id="pricing" className="section-padding !py-14 sm:!py-20">
+      <section id="pricing" className="section-padding !py-12 sm:!py-20">
         <div className="container-luxury">
-          <div className="mx-auto mb-14 max-w-3xl text-center">
+          <div className="mx-auto mb-12 sm:mb-14 max-w-3xl text-center">
             <span className="section-label mb-3">تسعيرة شفافة بدون مفاجآت</span>
-            <h2 className="heading-display text-3xl sm:text-4xl text-forest leading-[1.35]">
+            <h2 className="heading-display text-[26px] sm:text-4xl text-forest leading-[1.4] sm:leading-[1.35]">
               باقات شاملة لأتعاب الوكالة ورسوم OMPIC
             </h2>
             <p className="text-body mt-3 text-sm sm:text-base text-walnut/80">
@@ -462,7 +474,7 @@ export default function BrandRegistrationLanding() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-8 items-stretch">
             {PACKAGES.map((p) => {
               const dark = p.featured;
               return (
@@ -470,8 +482,8 @@ export default function BrandRegistrationLanding() {
                   key={p.id}
                   className={
                     dark
-                      ? "relative flex flex-col justify-between rounded-[var(--radius-xl)] border-2 border-copper bg-forest p-8 text-ivory shadow-[var(--shadow-card)] lg:-translate-y-3"
-                      : "flex flex-col justify-between rounded-[var(--radius-xl)] border border-border bg-white p-8 shadow-[var(--shadow-soft)]"
+                      ? "relative flex flex-col justify-between rounded-[var(--radius-xl)] border-2 border-copper bg-forest p-6 sm:p-8 text-ivory shadow-[var(--shadow-card)] lg:-translate-y-3"
+                      : "flex flex-col justify-between rounded-[var(--radius-xl)] border border-border bg-white p-6 sm:p-8 shadow-[var(--shadow-soft)]"
                   }
                 >
                   {dark && (
@@ -481,7 +493,7 @@ export default function BrandRegistrationLanding() {
                   )}
 
                   <div>
-                    <div className="mb-4 mt-1 flex items-center justify-between">
+                    <div className="mb-4 mt-1 flex items-center justify-between gap-2">
                       <span
                         className={`rounded-full px-3 py-1 font-heading text-[11px] font-medium ${
                           dark ? "bg-ivory/10 text-copper" : "bg-secondary text-walnut"
@@ -509,14 +521,14 @@ export default function BrandRegistrationLanding() {
                       {p.features.map((f) => (
                         <li
                           key={f.t}
-                          className={`flex items-center gap-2.5 font-arabic text-sm ${
+                          className={`flex items-start gap-2.5 font-arabic text-sm leading-relaxed ${
                             f.off ? "text-walnut/35 line-through" : dark ? "text-ivory/90" : "text-walnut/85"
                           }`}
                         >
                           {f.off ? (
-                            <X className="h-4 w-4 shrink-0" />
+                            <X className="mt-1 h-4 w-4 shrink-0" />
                           ) : (
-                            <Check className={`h-4 w-4 shrink-0 ${dark ? "text-copper" : "text-forest"}`} />
+                            <Check className={`mt-1 h-4 w-4 shrink-0 ${dark ? "text-copper" : "text-forest"}`} />
                           )}
                           <span>{f.t}</span>
                         </li>
@@ -539,20 +551,20 @@ export default function BrandRegistrationLanding() {
       </section>
 
       {/* 06. Étapes (séquence réelle) */}
-      <section className="section-padding !py-14 sm:!py-20 bg-secondary/50 border-y border-border">
+      <section className="section-padding !py-12 sm:!py-20 bg-secondary/50 border-y border-border">
         <div className="container-luxury">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
+          <div className="mx-auto mb-10 sm:mb-12 max-w-2xl text-center">
             <span className="section-label mb-3">مسطرة سريعة 100% عن بعد</span>
-            <h2 className="heading-display text-3xl sm:text-4xl text-forest leading-[1.35]">
+            <h2 className="heading-display text-[26px] sm:text-4xl text-forest leading-[1.4] sm:leading-[1.35]">
               كيف نحمي علامتك في 4 خطوات بسيطة؟
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {STEPS.map(({ icon: Icon, title, text }, i) => (
               <div
                 key={title}
-                className="group relative overflow-hidden rounded-[var(--radius-lg)] border border-border bg-white p-7 shadow-[var(--shadow-soft)] transition-colors duration-300 hover:border-copper/60"
+                className="group relative overflow-hidden rounded-[var(--radius-lg)] border border-border bg-white p-6 sm:p-7 shadow-[var(--shadow-soft)] transition-colors duration-300 hover:border-copper/60"
               >
                 <span className="pointer-events-none absolute -bottom-5 -left-2 select-none font-display text-[96px] font-bold leading-none text-forest/[0.04] transition-colors duration-500 group-hover:text-copper/[0.1]">
                   0{i + 1}
@@ -577,10 +589,10 @@ export default function BrandRegistrationLanding() {
       </section>
 
       {/* 07. FAQ */}
-      <section className="section-padding !py-14 sm:!py-20">
+      <section className="section-padding !py-12 sm:!py-20">
         <div className="container-luxury max-w-3xl">
-          <div className="mb-10 text-center">
-            <h2 className="heading-display text-3xl sm:text-4xl text-forest leading-[1.35]">
+          <div className="mb-8 sm:mb-10 text-center">
+            <h2 className="heading-display text-[26px] sm:text-4xl text-forest leading-[1.4] sm:leading-[1.35]">
               أسئلة شائعة حول تسجيل العلامات بالمغرب
             </h2>
             <p className="font-arabic mt-2 text-sm text-walnut/70">إجابات واضحة من مستشارينا القانونيين</p>
@@ -595,9 +607,9 @@ export default function BrandRegistrationLanding() {
                     type="button"
                     aria-expanded={open}
                     onClick={() => setOpenFaq(open ? null : i)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-right transition-colors hover:bg-ivory"
+                    className="flex w-full items-center justify-between gap-3 sm:gap-4 px-4 sm:px-5 py-4 text-right transition-colors hover:bg-ivory"
                   >
-                    <span className="font-display text-lg font-bold text-forest">{item.q}</span>
+                    <span className="font-display text-base sm:text-lg font-bold leading-snug text-forest">{item.q}</span>
                     <ChevronDown
                       className={`h-5 w-5 shrink-0 text-copper transition-transform duration-300 ${open ? "rotate-180" : ""}`}
                     />
@@ -610,7 +622,7 @@ export default function BrandRegistrationLanding() {
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                       >
-                        <p className="text-body border-t border-border px-5 py-4 text-sm text-walnut/80">{item.a}</p>
+                        <p className="text-body border-t border-border px-4 sm:px-5 py-4 text-[13px] sm:text-sm text-walnut/80">{item.a}</p>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -622,19 +634,19 @@ export default function BrandRegistrationLanding() {
       </section>
 
       {/* 08. CTA final */}
-      <section className="pb-24">
+      <section className="pb-16 sm:pb-24">
         <div className="container-luxury">
-          <div className="relative overflow-hidden rounded-[var(--radius-xl)] border border-ivory/10 bg-forest p-10 sm:p-16 text-center text-ivory shadow-[var(--shadow-card)]">
+          <div className="relative overflow-hidden rounded-[var(--radius-xl)] border border-ivory/10 bg-forest p-6 py-10 sm:p-10 md:p-16 text-center text-ivory shadow-[var(--shadow-card)]">
             <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-96 -translate-x-1/2 rounded-full bg-copper/25 blur-3xl" />
             <div className="relative z-10 mx-auto max-w-2xl">
-              <h2 className="heading-display mb-4 text-3xl sm:text-4xl font-bold text-ivory leading-[1.4]">
+              <h2 className="heading-display mb-4 text-2xl sm:text-4xl font-bold text-ivory leading-[1.45] sm:leading-[1.4]">
                 لا تنتظر حتى يسبقك منافس لتسجيل اسمك!
               </h2>
               <p className="font-arabic mb-8 text-sm sm:text-base leading-relaxed text-ivory/80">
                 تواصل مع مستشارينا الآن عبر واتساب أو اطلب الفحص المجاني لعلامتك التجارية في أقل من دقيقة.
               </p>
               <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <a href="#check-brand" className="btn btn-secondary group w-full sm:w-auto !px-8 !py-4 !text-sm">
+                <a href="#check-brand" className="btn btn-secondary group w-full sm:w-auto !px-6 sm:!px-8 !py-4 !text-sm">
                   <span>ابدأ الفحص المجاني الآن</span>
                   <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
                 </a>
@@ -642,7 +654,7 @@ export default function BrandRegistrationLanding() {
                   href={waLink("السلام عليكم، أريد تسجيل علامتي التجارية")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn w-full sm:w-auto !px-8 !py-4 !text-sm border border-ivory/25 bg-ivory/10 text-ivory hover:bg-ivory/20"
+                  className="btn w-full sm:w-auto !px-6 sm:!px-8 !py-4 !text-sm border border-ivory/25 bg-ivory/10 text-ivory hover:bg-ivory/20"
                 >
                   <MessageCircle className="h-4 w-4 text-copper" />
                   <span>تحدث مع مستشار عبر واتساب</span>
@@ -654,15 +666,16 @@ export default function BrandRegistrationLanding() {
       </section>
 
       {/* 09. Footer */}
-      <footer className="border-t border-ivory/10 bg-black py-8 text-xs text-ivory/60">
+      {/* RESPONSIVE: pb-24 sur mobile pour que le bouton WhatsApp flottant ne cache pas le texte */}
+      <footer className="border-t border-ivory/10 bg-black pt-8 pb-24 sm:py-8 text-xs text-ivory/60">
         <div className="container-luxury flex flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="text-center sm:text-right">
-            <p className="font-arabic font-semibold text-ivory">
+            <p className="font-arabic font-semibold leading-relaxed text-ivory">
               © 2026 ServiceMarque المغرب — وكالة متخصصة في مواكبة حماية العلامات التجارية.
             </p>
             <p className="font-arabic mt-1">الرباط • الدار البيضاء، المغرب | الإثنين - الجمعة: 09:00 - 18:00</p>
           </div>
-          <div className="flex items-center gap-4 font-arabic">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-arabic">
             <a href="https://servicemarque.ma/privacy" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-ivory">
               سياسة الخصوصية (قانون 09-08)
             </a>
@@ -675,7 +688,7 @@ export default function BrandRegistrationLanding() {
       </footer>
 
       {/* Bouton WhatsApp flottant */}
-      <WhatsAppButton/>
+      <WhatsAppButton />
 
       {/* Modale de confirmation */}
       <AnimatePresence>
@@ -685,7 +698,7 @@ export default function BrandRegistrationLanding() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setModalOpen(false)}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-forest/60 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-forest/60 p-4 backdrop-blur-sm"
             role="dialog"
             aria-modal="true"
           >
@@ -695,12 +708,12 @@ export default function BrandRegistrationLanding() {
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.25 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-[var(--radius-xl)] bg-ivory p-8 text-center shadow-[var(--shadow-card)]"
+              className="w-full max-w-md rounded-[var(--radius-xl)] bg-ivory p-6 sm:p-8 text-center shadow-[var(--shadow-card)]"
             >
               <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-forest text-copper">
                 <CircleCheck className="h-7 w-7" />
               </span>
-              <h3 className="heading-display text-2xl text-forest">تم فتح محادثة واتساب مع المستشار</h3>
+              <h3 className="heading-display text-xl sm:text-2xl text-forest">تم فتح محادثة واتساب مع المستشار</h3>
               <p className="text-body mt-2 text-sm text-walnut/80">
                 تم تجهيز بيانات علامتك التجارية. اضغط على «إرسال» في واتساب للحصول على نتيجة الفحص فوراً.
               </p>
