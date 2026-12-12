@@ -237,7 +237,7 @@ export default function BrandRegistrationLanding() {
               href={waLink("السلام عليكم، أريد الاستفسار حول تسجيل علامة تجارية")}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-ghost hidden! sm:inline-flex !py-2.5"
+              className="btn btn-ghost hidden! sm:inline-flex! !py-2.5"
             >
               <PhoneCall className="h-4 w-4 text-copper" />
               <span dir="ltr">{PHONE_LABEL}</span>
