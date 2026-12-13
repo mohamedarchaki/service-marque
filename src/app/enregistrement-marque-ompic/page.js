@@ -3,6 +3,9 @@
 import { useState } from "react";
 import Script from "next/script";
 import { Cairo } from "next/font/google";
+
+import Link from "next/link";
+import Image from 'next/image'
 import {
   ArrowLeft,
   ArrowUpLeft,
@@ -354,19 +357,16 @@ export default function BrandRegistrationLanding() {
         {/* Header */}
         <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#f1f5f9] shadow-sm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2">
-            <a href="#" className="flex items-center gap-3 min-w-0">
-              <div className="bg-[#1e3a8a] text-white! p-2.5 rounded-xl shadow-md shrink-0">
-                <Award className="h-6 w-6 text-[#fbbf24]" />
-              </div>
-              <div className="min-w-0">
-                <span className="text-lg min-[400px]:text-2xl font-black text-[#1e3a8a] tracking-tight block leading-none" dir="ltr">
-                  ServiceMarque<span className="text-[#d97706]">.ma</span>
-                </span>
-                <span className="hidden min-[400px]:block text-xs text-[#64748b] font-medium">
-                  سيرفيس مارك لحماية الملكية الصناعية
-                </span>
-              </div>
-            </a>
+             {/* Logo */}
+          <Link href="/enregistrement-marque-ompic" className="flex w-50 h-10 relative items-center gap-3 shrink-0 group">
+            <div className="">
+                <Image
+            src="/images/ServiceMarqueLogo.png"
+            fill
+            alt="Service Marque Logo"
+             />  
+            </div>
+          </Link>
 
             <div className="flex items-center gap-3 sm:gap-4 shrink-0">
               <Tel
