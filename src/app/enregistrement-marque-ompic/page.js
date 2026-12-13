@@ -74,6 +74,8 @@ const cairo = Cairo({
 ========================================= */
 
 const GA_ID = "G-MG35SGPLZZ";
+const GTM_ID = "GTM-TCB5CNVP";
+
 const WHATSAPP_NUMBER = "212671790556";
 const PHONE_TEL = "+212671790556";
 const PHONE_LABEL = "0671-790556";
@@ -321,16 +323,25 @@ export default function BrandRegistrationLanding() {
 
   return (
     <>
-      {/* Google tag (gtag.js) : Google Analytics 4 */}
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
-      <Script id="ga4-init" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '${GA_ID}');
-        `}
-      </Script>
+{/* Google tag (gtag.js) : Google Analytics 4 */}
+<Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+<Script id="ga4-init" strategy="afterInteractive">
+  {`
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '${GA_ID}');
+  `}
+</Script>
+
+{/* Google Tag Manager */}
+<Script id="gtm-init" strategy="afterInteractive">
+  {`
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+  `}
+</Script>
+<Script src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} strategy="afterInteractive" />
 
       <div dir="rtl" lang="ar" className={`${cairo.className} min-h-screen bg-[#f8fafc] text-[#1e293b] antialiased`}>
         <style>{CSS}</style>
