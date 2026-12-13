@@ -70,21 +70,20 @@ const cairo = Cairo({
 });
 
 /* =========================================
-   CONFIG + TRACKING (Google Tag Manager)
+   CONFIG + TRACKING (Google Analytics 4 / gtag.js)
 ========================================= */
 
-const GTM_ID = "GTM-MZH9JHJ9";
+const GA_ID = "G-MG35SGPLZZ";
 const WHATSAPP_NUMBER = "212671790556";
 const PHONE_TEL = "+212671790556";
 const PHONE_LABEL = "0671-790556";
 
 const waUrl = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 
-// Envoie un évènement au dataLayer (à brancher sur des déclencheurs "Évènement personnalisé" dans GTM)
+// Envoie un évènement à Google Analytics 4 (visible dans GA4 > Rapports > Temps réel / Évènements)
 const track = (event, params = {}) => {
-  if (typeof window === "undefined") return;
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ event, page_path: window.location.pathname, ...params });
+  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  window.gtag("event", event, params);
 };
 
 // Lien WhatsApp avec suivi de clic
@@ -322,31 +321,19 @@ export default function BrandRegistrationLanding() {
 
   return (
     <>
-      {/* Google Tag Manager : initialisation du dataLayer + chargement du conteneur */}
-      <Script id="gtm-init" strategy="afterInteractive">
+      {/* Google tag (gtag.js) : Google Analytics 4 */}
+      <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+      <Script id="ga4-init" strategy="afterInteractive">
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
-          window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+          gtag('config', '${GA_ID}');
         `}
       </Script>
-      <Script
-        id="gtm-src"
-        src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
-        strategy="afterInteractive"
-      />
 
       <div dir="rtl" lang="ar" className={`${cairo.className} min-h-screen bg-[#f8fafc] text-[#1e293b] antialiased`}>
         <style>{CSS}</style>
-        <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-          />
-        </noscript>
 
         {/* Top Announcement Bar */}
         <div className="bg-[#d97706] text-white! text-xs sm:text-sm py-2 px-4 text-center font-bold tracking-wide flex items-center justify-center gap-2">
@@ -626,7 +613,7 @@ export default function BrandRegistrationLanding() {
               <span className="text-xs font-bold text-[#d97706] uppercase tracking-widest bg-[#fffbeb] px-3 py-1 rounded-full">
                 شهادات زبنائنا
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#1e3a8a] mt-3">أكثر من 500 مقاول حمى علامته معنا</h2>
+              <h2 className="text-2xl sm:text-3xl font-black text-[#1e3a8a] mt-3">أكثر من 100 مقاول حمى علامته معنا</h2>
               <div className="flex items-center justify-center gap-2 mt-4">
                 <div className="flex text-[#fbbf24]">
                   {[...Array(5)].map((_, i) => (
