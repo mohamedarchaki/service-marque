@@ -1,729 +1,969 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-
-import Link from "next/link";
-import Image from "next/image";
+import Script from "next/script";
+import { Cairo } from "next/font/google";
 import {
   ArrowLeft,
+  ArrowUpLeft,
   Award,
+  Ban,
   Check,
   ChevronDown,
   CircleCheck,
-  CircleX,
   Clock,
-  FileCheck,
-  FileSignature,
+  Coins,
+  Eye,
+  FileText,
+  Flame,
+  Gavel,
+  Handshake,
   Lock,
+  MapPin,
   MessageCircle,
-  PhoneCall,
-  Search,
-  SearchCheck,
+  Phone,
+  Quote,
   Send,
   Shield,
   ShieldCheck,
   Star,
   Tag,
   TriangleAlert,
+  User,
+  UserCheck,
+  UserX,
   X,
+  Zap,
 } from "lucide-react";
-import WhatsAppButton from "@/components/WhatsAppButton";
+import { MARQUES_DATA } from "@/data/marques";
+
+function WhatsAppIcon(props) {
+  return (
+    <svg
+      viewBox="-1.66 0 740.824 740.824"
+      fill="currentColor"
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M630.056 107.658C560.727 38.271 468.525.039 370.294 0 167.891 0 3.16 164.668 3.079 367.072c-.027 64.699 16.883 127.855 49.016 183.523L0 740.824l194.666-51.047c53.634 29.244 114.022 44.656 175.481 44.682h.151c202.382 0 367.128-164.689 367.21-367.094.039-98.088-38.121-190.32-107.452-259.707m-259.758 564.8h-.125c-54.766-.021-108.483-14.729-155.343-42.529l-11.146-6.613-115.516 30.293 30.834-112.592-7.258-11.543c-30.552-48.58-46.689-104.729-46.665-162.379C65.146 198.865 202.065 62 370.419 62c81.521.031 158.154 31.81 215.779 89.482s89.342 134.332 89.311 215.859c-.07 168.242-136.987 305.117-305.211 305.117m167.415-228.514c-9.176-4.591-54.286-26.782-62.697-29.843-8.41-3.061-14.526-4.591-20.644 4.592-6.116 9.182-23.7 29.843-29.054 35.964-5.351 6.122-10.703 6.888-19.879 2.296-9.175-4.591-38.739-14.276-73.786-45.526-27.275-24.32-45.691-54.36-51.043-63.542-5.352-9.183-.569-14.148 4.024-18.72 4.127-4.11 9.175-10.713 13.763-16.07 4.587-5.356 6.116-9.182 9.174-15.303 3.059-6.122 1.53-11.479-.764-16.07-2.294-4.591-20.643-49.739-28.29-68.104-7.447-17.886-15.012-15.466-20.644-15.746-5.346-.266-11.469-.323-17.585-.323-6.117 0-16.057 2.296-24.468 11.478-8.41 9.183-32.112 31.374-32.112 76.521s32.877 88.763 37.465 94.885c4.587 6.122 64.699 98.771 156.741 138.502 21.891 9.45 38.982 15.093 52.307 19.323 21.981 6.979 41.983 5.994 57.793 3.633 17.628-2.633 54.285-22.19 61.932-43.616 7.646-21.426 7.646-39.791 5.352-43.617-2.293-3.826-8.41-6.122-17.585-10.714"
+      />
+    </svg>
+  );
+}
+
+/* =========================================
+   FONT (même police que le HTML : Cairo)
+========================================= */
+
+
+const cairo = Cairo({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "600", "700", "800", "900"],
+  display: "swap",
+});
+
+/* =========================================
+   CONFIG + TRACKING (Google Tag Manager)
+========================================= */
+
+const GTM_ID = "GTM-MZH9JHJ9";
+const WHATSAPP_NUMBER = "212671790556";
+const PHONE_TEL = "+212671790556";
+const PHONE_LABEL = "0671-790556";
+
+const waUrl = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+
+// Envoie un évènement au dataLayer (à brancher sur des déclencheurs "Évènement personnalisé" dans GTM)
+const track = (event, params = {}) => {
+  if (typeof window === "undefined") return;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event, page_path: window.location.pathname, ...params });
+};
+
+// Lien WhatsApp avec suivi de clic
+function Wa({ text, place, className, children }) {
+  return (
+    <a
+      href={waUrl(text)}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => track("whatsapp_click", { click_location: place })}
+      className={className}
+    >
+      {children}
+    </a>
+  );
+}
+
+// Lien téléphone avec suivi de clic
+function Tel({ place, className, children }) {
+  return (
+    <a
+      href={`tel:${PHONE_TEL}`}
+      onClick={() => track("phone_click", { click_location: place })}
+      className={className}
+    >
+      {children}
+    </a>
+  );
+}
 
 /* =========================================
    DATA
 ========================================= */
 
-const WHATSAPP_NUMBER = "212671790556";
-const PHONE_LABEL = "+212 671 79 05 56";
-const waLink = (text) =>
-  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+const MSG = {
+  register: "سلام، بغيت نسجل علامتي التجارية",
+  check: "سلام، بغيت نفحص علامتي التجارية مجاناً",
+  withUs: "سلام، بغيت نسجل علامتي التجارية مع سيرفيس مارك",
+};
 
-const HERO_POINTS = [
-  { icon: CircleCheck, text: "شهادة ملكية رسمية صالحة لـ 10 سنوات" },
-  { icon: FileCheck, text: "تسعيرة شفافة شاملة لرسوم OMPIC" },
-  { icon: SearchCheck, text: "فحص لفظي وبصري لتفادي رفض الملف" },
-  { icon: Shield, text: "حماية وتصدٍّ للاعتراضات خلال النشر" },
+const HERO_BADGES = [
+  { icon: CircleCheck, color: "text-[#34d399]", text: "بحث أولي عن التكرار" },
+  { icon: Clock, color: "text-[#fbbf24]", text: "إيداع في 24-48 ساعة" },
+  { icon: FileText, color: "text-[#60a5fa]", text: "شهادة حماية رسمية", extra: "col-span-2 sm:col-span-1" },
 ];
 
-const INDIVIDUAL_POINTS = [
-  "نسبة رفض تتجاوز 30% بسبب أخطاء اختيار فئات نيس (Nice Classification).",
-  "غياب البحث الصوتي والبصري عن العلامات المشابهة المسجلة مسبقاً.",
-  "ضياع الرسوم الإدارية المدفوعة لـ OMPIC في حالة رفض الطلب أو الاعتراض عليه.",
-  "التنقل المتكرر والوقوف في طوابير الإدارات لمتابعة المسطرة.",
+const STATS = [
+  { v: "+100", c: "text-[#1e3a8a]", l: "علامة تجارية محمية بالمغرب" },
+  { v: "98%", c: "text-[#059669]", l: "نسبة القبول لدى OMPIC" },
+  { v: "24h", c: "text-[#d97706]", l: "سرعة إعداد الملف والإيداع" },
+  { v: "100%", c: "text-[#2563eb]", l: "شفافية وتفويض قانوني" },
 ];
 
-const AGENCY_POINTS = [
-  "تدقيق قانوني مسبق (لفظي، صوتي وبصري) يضمن قبول الملف لدى OMPIC.",
-  "حصر دقيق لفئات المنتجات والخدمات لحماية نشاطك الحالي والمستقبلي.",
-  "صياغة مذكرات الدفاع والرد على الاعتراضات مجاناً خلال فترة النشر (3 أشهر).",
-  "إجراءات 100% عن بعد وتوصيل شهادة الملكية النهائية إلى باب مقاولتك.",
+const TESTIMONIALS = [
+  {
+    l: "م",
+    t: "خفت بزاف من تسجيل العلامة حيت ماكنتش عارف الإجراءات. مع سيرفيس مارك كلشي تم أونلاين والشهادة وصلاتني للدار. خدمة نظيفة وسريعة!",
+    n: "محمد ب.",
+    r: "صاحب متجر إلكتروني - الدار البيضاء",
+  },
+  {
+    l: "س",
+    t: "حاولت نسجل العلامة بوحدي وتُرفض ملفي بسبب التصنيف. معاهم عاودوا دارو الفحص والإيداع وتقبلت العلامة فأقل من أسبوع. اشكرهم على الاحترافية.",
+    n: "سعاد ل.",
+    r: "مديرة شركة ملابس - الرباط",
+  },
+  {
+    l: "ي",
+    t: "السعر كان واضح من البداية، بلا مصاريف خفية. حتى المراقبة ديال 12 شهر عطاتني الأمان باش نطور مشروعي بلا قلق من التقليد. ننصح بهم بقوة.",
+    n: "ياسين ع.",
+    r: "مطعم ومقهى - مراكش",
+  },
+];
+
+const RISKS = [
+  {
+    icon: TriangleAlert,
+    box: "border-[#fee2e2]",
+    ic: "bg-[#fee2e2] text-[#dc2626]",
+    t: "سرقة اسم تجاراتك",
+    d: "أي شخص أو منافس يستطيع تسجيل اسمك التجاري لدى OMPIC قبلك ويمنعك قانونياً من استعماله بل ويطالبك بالتعويض!",
+  },
+  {
+    icon: Ban,
+    box: "border-[#fef3c7]",
+    ic: "bg-[#fef3c7] text-[#d97706]",
+    t: "رفض الطلب بسبب أخطاء التصنيف",
+    d: "أكثر من 30% من الطلبات الفردية تُرفض من طرف OMPIC بسبب الأخطاء في تصنيف المنتجات والخدمات (تصنيف نيس Nice).",
+  },
+  {
+    icon: Gavel,
+    box: "border-[#dbeafe]",
+    ic: "bg-[#dbeafe] text-[#2563eb]",
+    t: "خسارة الهوية البصرية والحسابات",
+    d: "بدون شهادة ملكية رسمية، قد تفقد صفحاتك على مواقع التواصل ومتاجر التطبيقات عند حدوث أي نزاع قانوني.",
+  },
+];
+
+const STEPS = [
+  { t: "البحث والأسبقية", d: "نقوم ببحث شامل في قاعدة بيانات OMPIC للتأكد من عدم وجود علامة مشابهة أو مطابقة لعلامتك." },
+  { t: "إعداد الملف والتصنيف", d: "تحديد الفئات القانونية بدقة وصياغة وكالة الإنابة الخاصة بشركتك وفق الضوابط القانونية." },
+  { t: "الإيداع الرسمي لدى OMPIC", d: "إيداع ملفك رسمياً وأداء جميع الرسوم القانونية واستلام وصل الإيداع المؤقت في 24-48 ساعة." },
+  { t: "تسليم شهادة الحماية", d: "متابعة النشر بالجريدة الرسمية وتسليمك شهادة تسجيل العلامة التجارية الرسمية حتى باب عنوانك." },
+];
+
+const SERVICES = [
+  { icon: Handshake, t: "تفويض قانوني كامل", d: "لا داعي لحضورك الشخصي أو إضاعة وقتك، ينوب عنك المستشارون القانونيون في جميع المراحل." },
+  { icon: Coins, t: "أسعار شاملة وبدون مصاريف خفية", d: "السعر الذي نتفق عليه يشمل كافة الرسوم الرسمية للمكتب المغربي للملكية الصناعية والتجارية." },
+  { icon: Eye, t: "المراقبة والحماية بعد التسجيل", d: "نتابع الجريدة الرسمية للعلامات التجارية لإشعارك ومواجهة أي محاولة تقليد أو تعرض مستقبلي." },
 ];
 
 const PACKAGES = [
   {
     id: "starter",
-    tag: "للمقاول الذاتي",
-    en: "Starter",
-    title: "باقة البداية",
-    desc: "حجز وحماية الاسم التجاري للشركة فقط (علامة لفظية).",
+    name: "باقة Starter",
+    sub: "حماية الاسم التجاري الأساسية",
     price: "1490",
-    value: "باقة البداية (الاسم فقط) - 1490 درهم",
-    cta: "اختر باقة البداية",
+    msg: "بغيت باقة Starter",
+    cta: "اختيار الباقة",
     features: [
-      { t: "فحص أولي لمدى توفر الاسم" },
-      { t: "حماية الاسم التجاري فقط" },
-      { t: "إدراج في فئة واحدة (1 Classe)" },
-      { t: "إيداع رسمي في 48 ساعة + وصل الإيداع" },
-      { t: "تسجيل الشعار البصري (Logo)", off: true },
+      { t: "حماية الاسم التجاري (Commercial Name)" },
+      { t: "فئة واحدة (1 Class)" },
+      { t: "إيداع رسمي لدى OMPIC" },
+      { t: "حماية اللوغو / الهوية البصرية", off: true },
     ],
   },
   {
     id: "business",
     featured: true,
-    tag: "حماية ثنائية متكاملة",
-    en: "Business",
-    title: "باقة الأعمال",
-    desc: "تسجيل وحماية الاسم التجاري + الشعار البصري (Logo).",
+    name: "باقة Business",
+    sub: "الحماية المثالية للشركات الناشئة",
     price: "2490",
-    value: "باقة الأعمال (الاسم + الشعار) - 2490 درهم",
-    cta: "ابدأ التسجيل بباقة الأعمال",
+    msg: "بغيت باقة Business",
+    cta: "ابدأ الآن",
     features: [
-      { t: "تحليل أسبقية لفظي وبصري معمق" },
-      { t: "حماية الاسم التجاري + الشعار (Logo)" },
-      { t: "إدراج في حتى 3 فئات مختلفة" },
-      { t: "الرد على الاعتراضات مجاناً" },
-      { t: "توصيل شهادة الملكية لعنوان مقاولتك" },
+      { t: "حماية الاسم + اللوغو (Logo)", bold: true, icon: CircleCheck, ic: "text-[#1e3a8a]" },
+      { t: "3 فئات (Up to 3 Classes)" },
+      { t: "تحليل معمق للأسبقية (Prior Art)" },
+      { t: "إعداد الملف وإيداعه خلال 48 ساعة" },
     ],
   },
   {
     id: "premium",
-    tag: "معالجة مستعجلة",
-    en: "Premium",
-    title: "باقة التميز",
-    desc: "إيداع مستعجل في 24 ساعة مع مراقبة نشطة ضد التقليد.",
+    name: "باقة Premium",
+    sub: "حماية VIP ومراقبة كاملة",
     price: "3990",
-    value: "باقة التميز (حماية شاملة مستعجلة) - 3990 درهم",
-    cta: "اختر باقة التميز",
+    msg: "بغيت باقة Premium",
+    cta: "اختيار الباقة",
     features: [
-      { t: "بحث شامل (لفظي، بصري وصوتي)" },
-      { t: "حماية الاسم + الشعار + الرمز" },
-      { t: "إدراج في حتى 3 فئات مختلفة" },
-      { t: "أولوية الإيداع لدى OMPIC في 24 ساعة" },
-      { t: "مراقبة نشطة للسجلات لمدة 12 شهراً" },
+      { t: "حماية كاملة (اسم + لوغو)" },
+      { t: "أولوية الإيداع (خلال 24 ساعة)", icon: Zap, ic: "text-[#f59e0b]" },
+      { t: "3 فئات (3 Classes)" },
+      { t: "مراقبة نشطة لمدة 12 شهر", bold: true, icon: Shield, ic: "text-[#1e3a8a]" },
     ],
   },
 ];
 
-const PACKAGE_OPTIONS = [
-  { value: PACKAGES[1].value, label: "الاسم التجاري + الشعار (الأكثر طلباً - 2490 DH)" },
-  { value: PACKAGES[0].value, label: "الاسم التجاري فقط (1490 DH)" },
-  { value: PACKAGES[2].value, label: "باقة التميز المستعجلة + مراقبة (3990 DH)" },
-  { value: "استشارة مجانية أولاً", label: "غير متأكد - أريد استشارة مجانية أولاً" },
+const DIY_POINTS = [
+  "أكثر من 30% من الطلبات تُرفض بسبب أخطاء التصنيف",
+  "خسارة رسوم OMPIC عند الرفض (لا تُسترجع)",
+  "التنقل والانتظار في الصفوف الإدارية",
+  "لا فحص مسبق للأسبقية = مفاجآت بعد الإيداع",
+  "لا متابعة بعد التسجيل ولا دفاع عند النزاعات",
 ];
 
-const STEPS = [
-  { icon: Search, title: "الفحص المجاني للأسبقية", text: "نتحقق من خلو سجلات OMPIC من أي علامة مطابقة أو مشابهة لاسمك لتفادي الرفض." },
-  { icon: FileSignature, title: "التوكيل والوثائق", text: "ترسل لنا نسخة البطاقة الوطنية (أو السجل التجاري للشركات) وتوقع عقد التوكيل عن بعد." },
-  { icon: Send, title: "الإيداع الرسمي (48 ساعة)", text: "نودع ملفك لدى OMPIC ونؤدي الرسوم نيابة عنك، وتتوصل بوصل الإيداع الرسمي فوراً." },
-  { icon: Award, title: "شهادة الملكية (10 سنوات)", text: "نراقب الملف خلال فترة النشر ونرسل لك شهادة التسجيل الرسمية صالحة لعشر سنوات." },
+const PRO_POINTS = [
+  "فحص أسبقية شامل قبل الإيداع (لفظي وبصري)",
+  "تصنيف دقيق للفئات = نسبة قبول 98%",
+  "إيداع خلال 24-48 ساعة بدون أن تغادر بيتك",
+  "تسليم شهادة التسجيل حتى باب عنوانك",
+  "مراقبة ودفاع قانوني في حالة أي نزاع",
 ];
 
 const FAQS = [
   {
-    q: "هل يجب أن أتوفر على شركة (SARL) لتسجيل علامة تجارية؟",
-    a: "لا، يمكنك تسجيل علامتك التجارية بصفتك شخصاً ذاتياً (بالبطاقة الوطنية CIN فقط) أو كمقاول ذاتي، ويمكنك لاحقاً نقل ملكيتها لشركتك عند تأسيسها. وإذا كانت لديك شركة (SARL / SA) يتم التسجيل باسمها عبر السجل التجاري (Modèle J).",
+    q: "كم تستغرق مدة حماية العلامة التجارية بالمغرب؟",
+    a: "تُعطى الحماية القانونية ابتداءً من يوم وساعة الإيداع الرسمي (الذي ننجزه في ظرف 24-48 ساعة). وتدوم مدة صلاحية تسجيل العلامة التجارية 10 سنوات قابلة للتجديد لمدد مماثلة.",
   },
   {
-    q: "ما الفرق بين حجز الاسم في السجل التجاري (Certificat Négatif) وتسجيل العلامة؟",
-    a: "الشهادة السلبية (Certificat Négatif) تمنحك فقط الحق في التسمية القانونية للشركة بالسجل التجاري، لكنها لا تمنع المنافسين من استخدام نفس الاسم أو الشعار على المنتجات أو المتاجر الإلكترونية. تسجيل العلامة لدى OMPIC هو الوحيد الذي يمنحك الملكية الحصرية والحماية القضائية.",
+    q: "ما هي الوثائق المطلوبة للبدء في التسجيل؟",
+    a: "بالنسبة للأشخاص الذاتيين: صورة بطاقة التعريف الوطنية ونموذج اللوغو (إن وجد). بالنسبة للشركات: السجل التجاري (RC) ونموذج التوقيع. نكفيك عناء الباقي عبر توقيع وكالة الإنابة.",
   },
   {
-    q: "هل الأسعار المعروضة تشمل فعلاً رسوم OMPIC أم هناك مصاريف إضافية؟",
-    a: "نعم، جميع الباقات المعروضة (1490 درهم، 2490 درهم، 3990 درهم) هي أسعار نهائية وشاملة لأتعاب الوكالة بالإضافة إلى جميع الرسوم الإدارية والضريبية المستحقة للمكتب المغربي للملكية الصناعية والتجارية (OMPIC) مع فاتورة رسمية.",
+    q: "هل الخدمة متاحة في جميع مدن المغرب؟",
+    a: "نعم! نشتغل رقمياً وبواسطة الإنابة الرسمية مع جميع الزبناء من الدار البيضاء، الرباط، طنجة، مراكش، أكادير، وفاس وكافة مدن المملكة.",
   },
   {
-    q: "متى تصبح علامتي التجارية محمية قانونياً؟",
-    a: "تبدأ الحماية القانونية بالأسبقية منذ لحظة إيداع الملف واستلام وصل الإيداع (Récépissé de Dépôt) خلال 24 إلى 48 ساعة، وتستمر صلاحية شهادة التسجيل النهائية لمدة 10 سنوات قابلة للتجديد.",
+    q: "ماذا يحدث إذا تم رفض علامتي بسبب وجود علامة تشبهها؟",
+    a: (
+      <>
+        لهذا السبب بالضبط نقوم بعملية <strong>الفحص المسبق والبحث عن الأسبقية</strong> قبل الإيداع لتفادي خسران
+        الرسوم أو التعرض للرفض.
+      </>
+    ),
   },
 ];
 
-// RESPONSIVE: text-base sur mobile (16px) pour éviter le zoom automatique d'iOS au focus
 const inputCls =
-  "input-luxury !rounded-[var(--radius-md)] !py-3 !text-base sm:!text-sm font-medium bg-white";
-const labelCls = "block font-heading text-[11px] font-semibold text-walnut/80 mb-1.5";
+  "w-full pr-10 pl-3 py-3 rounded-lg border border-[#cbd5e1] focus:ring-2 focus:ring-[#1e3a8a] focus:border-[#1e3a8a] focus:outline-none text-base sm:text-sm transition bg-white";
+
+const CSS = `
+.gradient-hero{background:linear-gradient(135deg,#0F172A 0%,#1E3A8A 50%,#1E40AF 100%)}
+.pulse-whatsapp{animation:pulse-whatsapp 2s infinite}
+@keyframes pulse-whatsapp{
+  0%{transform:scale(1);box-shadow:0 0 0 0 rgba(37,211,102,.7)}
+  70%{transform:scale(1.05);box-shadow:0 0 0 15px rgba(37,211,102,0)}
+  100%{transform:scale(1);box-shadow:0 0 0 0 rgba(37,211,102,0)}
+}
+@media (prefers-reduced-motion:reduce){.pulse-whatsapp{animation:none}}
+`;
 
 /* =========================================
    PAGE
 ========================================= */
 
 export default function BrandRegistrationLanding() {
-  const [form, setForm] = useState({
-    brand: "",
-    pkg: PACKAGE_OPTIONS[0].value,
-    name: "",
-    phone: "",
-  });
-  const [modalOpen, setModalOpen] = useState(false);
-  const [openFaq, setOpenFaq] = useState(null);
+  const [form, setForm] = useState({ name: "", phone: "", brand: "", city: "" });
+  // On duplique la liste pour créer une boucle infinie sans coupure
+  const marqueeItems = [...MARQUES_DATA.items, ...MARQUES_DATA.items];
 
-  const setField = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
-
-  const selectPackage = (value) => {
-    setForm((f) => ({ ...f, pkg: value }));
-    document.getElementById("check-brand")?.scrollIntoView({ behavior: "smooth" });
-    setTimeout(() => document.getElementById("brandName")?.focus({ preventScroll: true }), 600);
-  };
+  const setField = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const message =
-      `السلام عليكم فريق ServiceMarque، أود فحص وتسجيل علامتي التجارية:\n\n` +
-      `🏷️ *اسم العلامة:* ${form.brand.trim()}\n` +
-      `📦 *الباقة المختارة:* ${form.pkg}\n` +
-      `👤 *الاسم الكامل:* ${form.name.trim()}\n` +
-      `📱 *رقم الهاتف:* ${form.phone.trim()}`;
+    const text =
+      `السلام عليكم، أريد تسجيل وتأمين علامتنا التجارية:\n` +
+      `*الاسم/الشركة:* ${form.name.trim()}\n` +
+      `*الهاتف:* ${form.phone.trim()}\n` +
+      `*اسم العلامة:* ${form.brand.trim()}\n` +
+      `*المدينة:* ${form.city.trim()}`;
 
-    // Suivi de conversion Google Ads (remplacer l'ID)
-    if (typeof window.gtag === "function") {
-      window.gtag("event", "conversion", { send_to: "AW-XXXXXXXXX/XXXXXXXXXXX" });
-    }
-
-    // Ouverture immédiate (évite le blocage des popups par les navigateurs)
-    window.open(waLink(message), "_blank", "noopener,noreferrer");
-    setModalOpen(true);
+    track("lead_form_submit", { form_id: "hero_lead_form", has_city: Boolean(form.city.trim()) });
+    window.open(waUrl(text), "_blank", "noopener,noreferrer");
   };
 
   return (
-    // RESPONSIVE: overflow-x-clip évite tout scroll horizontal sans casser le header sticky
-    <main dir="rtl" className="bg-ivory scroll-smooth overflow-x-clip selection:bg-forest selection:text-ivory">
-      {/* 01. Barre de confiance */}
-      <div className="bg-forest text-ivory border-b border-ivory/10 px-3 sm:px-4 py-2.5">
-        <div className="container-luxury flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-center text-[11px] sm:text-[13px]">
-          <span className="flex items-center gap-1.5 font-heading font-medium text-copper">
-            <ShieldCheck className="h-4 w-4 shrink-0" />
-            تمثيل قانوني وإيداع رسمي لدى OMPIC
-          </span>
-          <span className="font-arabic text-ivory/80">فحص مجاني لتوفر اسم علامتك التجارية قبل الدفع</span>
-          <span className="hidden md:flex items-center gap-1.5 font-heading font-medium text-copper">
-            <Clock className="h-4 w-4" />
-            إيداع الملف في 24 إلى 48 ساعة
-          </span>
+    <>
+      {/* Google Tag Manager : initialisation du dataLayer + chargement du conteneur */}
+      <Script id="gtm-init" strategy="afterInteractive">
+        {`
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+        `}
+      </Script>
+      <Script
+        id="gtm-src"
+        src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
+        strategy="afterInteractive"
+      />
+
+      <div dir="rtl" lang="ar" className={`${cairo.className} min-h-screen bg-[#f8fafc] text-[#1e293b] antialiased`}>
+        <style>{CSS}</style>
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
+
+        {/* Top Announcement Bar */}
+        <div className="bg-[#d97706] text-white! text-xs sm:text-sm py-2 px-4 text-center font-bold tracking-wide flex items-center justify-center gap-2">
+          <Zap className="h-4 w-4 shrink-0 text-[#fde047]" />
+          <span>عرض خاص للمقاولات والشركات: فحص أولي مجاني للعلامة التجارية قبل الإيداع!</span>
         </div>
-      </div>
 
-      {/* 02. Header minimal (sans menu : page d'atterrissage Google Ads) */}
-      <header className="sticky top-0 z-40 border-b border-border bg-ivory/90 backdrop-blur-md">
-        <div className="container-luxury flex h-16 sm:h-20 items-center justify-between gap-2">
-          {/* Logo */}
-          <Link
-            href="/enregistrement-marque-ompic"
-            className="group relative flex h-10 w-28 min-[400px]:w-36 sm:w-50 shrink-0 items-center gap-3"
-          >
-            <div className="">
-              <Image
-                src="/images/ServiceMarqueLogo.png"
-                fill
-                priority
-                sizes="(max-width: 400px) 112px, (max-width: 640px) 144px, 200px"
-                className="object-contain object-right"
-                alt="Service Marque Logo"
-              />
-            </div>
-          </Link>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            <a
-              href={waLink("السلام عليكم، أريد الاستفسار حول تسجيل علامة تجارية")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-ghost hidden! sm:inline-flex! !py-2.5"
-            >
-              <PhoneCall className="h-4 w-4 text-copper" />
-              <span dir="ltr">{PHONE_LABEL}</span>
-            </a>
-            <a
-              href="#check-brand"
-              className="btn btn-secondary !gap-1.5 !px-3 sm:!px-6 !py-2.5 !text-xs sm:!text-[13px] whitespace-nowrap"
-            >
-              <span>افحص علامتك مجاناً</span>
-              <ArrowLeft className="h-4 w-4" />
-            </a>
-          </div>
-        </div>
-      </header>
-
-      {/* 03. Hero + formulaire de capture */}
-      <section className="relative overflow-hidden bg-forest text-ivory pt-8 pb-14 sm:pt-16 sm:pb-24">
-        <div className="pointer-events-none absolute -top-32 right-0 h-96 w-96 rounded-full bg-copper/15 blur-3xl" />
-        <div className="container-luxury relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-7 space-y-5 sm:space-y-6"
-            >
-              <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-copper/40 bg-copper/15 px-3 sm:px-4 py-1.5 font-heading text-[11px] leading-snug sm:text-xs text-copper">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-copper motion-safe:animate-ping" />
-                متاح للمقاولات (SARL) والمقاولين الذاتيين والأفراد
-              </span>
-
-              <h1 className="heading-display text-[28px] min-[400px]:text-3xl sm:text-5xl lg:text-[56px] font-bold leading-[1.4] sm:leading-[1.35] text-ivory">
-                سجّل واحمِ علامتك التجارية رسمياً لدى OMPIC في 48 ساعة
-              </h1>
-
-              <p className="text-body max-w-2xl text-sm sm:text-base text-ivory/80">
-                لا تترك اسم شركتك أو شعارك عرضة للسرقة أو التقليد. نتكفل نيابة عنك بالبحث القانوني عن
-                الأسبقية، تحديد فئات نيس، وإيداع الملف رسمياً عن بعد دون الحاجة لتنقلك.
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pt-1 sm:pt-2">
-                {HERO_POINTS.map(({ icon: Icon, text }) => (
-                  <div
-                    key={text}
-                    className="flex items-center gap-3 rounded-[var(--radius-md)] border border-ivory/10 bg-ivory/5 p-3"
-                  >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-copper/20 text-copper">
-                      <Icon className="h-[18px] w-[18px]" />
-                    </span>
-                    <span className="font-arabic text-[13px] sm:text-sm font-medium text-ivory/95">{text}</span>
-                  </div>
-                ))}
+        {/* Header */}
+        <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#f1f5f9] shadow-sm">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2">
+            <a href="#" className="flex items-center gap-3 min-w-0">
+              <div className="bg-[#1e3a8a] text-white! p-2.5 rounded-xl shadow-md shrink-0">
+                <Award className="h-6 w-6 text-[#fbbf24]" />
               </div>
-
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-ivory/10 pt-5">
-                <div className="flex text-copper">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-current" />
-                  ))}
-                </div>
-                <span className="font-heading text-sm font-bold">4.9/5</span>
-                <span className="font-arabic text-xs text-ivory/60">(+450 مقاولة مغربية تم تسجيل علامتها)</span>
-              </div>
-            </motion.div>
-
-            {/* Formulaire */}
-            <motion.div
-              id="check-brand"
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-5 scroll-mt-24 sm:scroll-mt-28"
-            >
-              <div className="relative rounded-[var(--radius-xl)] bg-ivory p-5 pt-7 sm:p-8 text-foreground shadow-[var(--shadow-card)] border border-border">
-                <span className="absolute -top-3.5 left-5 sm:left-6 rounded-full bg-copper px-4 py-1 font-heading text-[11px] font-bold text-white shadow-md">
-                  خدمة فحص مجانية 100%
+              <div className="min-w-0">
+                <span className="text-lg min-[400px]:text-2xl font-black text-[#1e3a8a] tracking-tight block leading-none" dir="ltr">
+                  ServiceMarque<span className="text-[#d97706]">.ma</span>
                 </span>
+                <span className="hidden min-[400px]:block text-xs text-[#64748b] font-medium">
+                  سيرفيس مارك لحماية الملكية الصناعية
+                </span>
+              </div>
+            </a>
 
-                <h2 className="heading-display text-[22px] sm:text-[28px] text-forest leading-snug">
-                  تحقق من توفر علامتك الآن
-                </h2>
-                <p className="font-arabic mt-2 mb-5 sm:mb-6 text-xs sm:text-[13px] leading-relaxed text-walnut/70">
-                  أدخل اسم علامتك وسيتواصل معك مستشارنا بنتيجة الفحص في قواعد بيانات OMPIC خلال أقل من ساعة.
+            <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+              <Tel
+                place="header"
+                className="hidden md:flex items-center gap-2 text-[#334155] hover:text-[#1e3a8a] font-bold text-sm bg-[#f1f5f9] px-4 py-2.5 rounded-lg transition"
+              >
+                <Phone className="h-4 w-4 text-[#1e3a8a]" />
+                <span>{PHONE_LABEL}</span>
+              </Tel>
+              <Wa
+                text={MSG.register}
+                place="header"
+                className="bg-[#059669] hover:bg-[#047857] text-white! font-bold text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-lg hover:shadow-[#059669]/30 transition flex items-center gap-2"
+              >
+                <WhatsAppIcon className="h-5 w-5" />
+                <span className="hidden sm:inline">تواصل عبر واتساب</span>
+                <span className="sm:hidden">واتساب</span>
+              </Wa>
+            </div>
+          </div>
+        </header>
+
+        {/* Hero */}
+        <section className="gradient-hero text-white! relative overflow-hidden py-10 sm:py-12 lg:py-20">
+          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=1600&q=80')] bg-cover bg-center opacity-10" />
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+              {/* Content */}
+              <div className="lg:col-span-7 space-y-6 text-center lg:text-right">
+                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 text-[#fcd34d] text-xs sm:text-sm font-semibold">
+                  <ShieldCheck className="h-4 w-4 shrink-0" />
+                  <span>إنابة قانونية رسمية لدى OMPIC بالمغرب</span>
+                </div>
+
+                <h1 className="text-[28px] min-[400px]:text-3xl sm:text-4xl lg:text-5xl font-black leading-snug sm:leading-snug">
+                  احمِ اسم تجاراتك ولُوغو مَشروعِك بالمَغْرِب
+                  <span className="block text-[#fbbf24] mt-2">بتفويض قانوني كامل من بيتك!</span>
+                </h1>
+
+                <p className="text-[#e2e8f0] text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                  خبراء <strong className="text-white! font-bold">ServiceMarque.ma</strong> ينوبون عنك في جميع إجراءات
+                  تسجيل العلامة التجارية واللوغو لدى المكتب المغربي للملكية الصناعية والتجارية (OMPIC) بدون عناء
+                  التنقل وبنسبة قبول تتجاوز 98%.
                 </p>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <label htmlFor="brandName" className={labelCls}>اسم العلامة التجارية المقترح *</label>
-                    <div className="relative">
-                      <input
-                        id="brandName"
-                        type="text"
-                        required
-                        value={form.brand}
-                        onChange={setField("brand")}
-                        placeholder="مثال: Atlas Tech / أطلنتيك فود..."
-                        className={`${inputCls} !pl-10`}
-                      />
-                      <Tag className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-walnut/40" />
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 text-right">
+                  {HERO_BADGES.map(({ icon: Icon, color, text, extra = "" }) => (
+                    <div
+                      key={text}
+                      className={`flex items-center gap-2 bg-[#0f172a]/40 p-3 rounded-lg border border-[#334155]/50 ${extra}`}
+                    >
+                      <Icon className={`h-5 w-5 shrink-0 ${color}`} />
+                      <span className="text-xs sm:text-sm font-medium">{text}</span>
                     </div>
+                  ))}
+                </div>
+
+                <div className="space-y-3 pt-4">
+                  <Wa
+                    text={MSG.check}
+                    place="hero_main_cta"
+                    className="group relative bg-[#10b981] hover:bg-[#059669] text-white! text-lg font-black px-6 sm:px-8 py-5 rounded-2xl shadow-2xl hover:shadow-[#10b981]/50 transition transform hover:scale-[1.02] flex items-center justify-center gap-3 w-full sm:w-auto sm:min-w-[380px]"
+                  >
+                    <WhatsAppIcon className="h-8 w-8 shrink-0" />
+                    <span className="text-right leading-tight">
+                      فحص علامتك مجاناً الآن
+                      <span className="block text-xs font-bold text-[#d1fae5]">النتيجة في أقل من 24 ساعة</span>
+                    </span>
+                    <ArrowLeft className="h-4 w-4 opacity-0 group-hover:opacity-100 transition mr-auto" />
+                  </Wa>
+                  <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-1 text-xs text-[#cbd5e1]">
+                    {["بلا التزام", "جواب فوري", "خبراء قانونيون"].map((t) => (
+                      <span key={t} className="flex items-center gap-1">
+                        <Check className="h-3.5 w-3.5 text-[#34d399]" /> {t}
+                      </span>
+                    ))}
                   </div>
-
-                  <div>
-                    <label htmlFor="packageChoice" className={labelCls}>نوع الحماية المطلوبة *</label>
-                    <select id="packageChoice" value={form.pkg} onChange={setField("pkg")} className={`${inputCls} truncate`}>
-                      {PACKAGE_OPTIONS.map((o) => (
-                        <option key={o.value} value={o.value}>{o.label}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-3">
-                    <div>
-                      <label htmlFor="clientName" className={labelCls}>الاسم الكامل *</label>
-                      <input
-                        id="clientName"
-                        type="text"
-                        required
-                        value={form.name}
-                        onChange={setField("name")}
-                        placeholder="الاسم والنسب"
-                        className={inputCls}
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="clientPhone" className={labelCls}>رقم الهاتف / واتساب *</label>
-                      <input
-                        id="clientPhone"
-                        type="tel"
-                        inputMode="tel"
-                        required
-                        dir="ltr"
-                        value={form.phone}
-                        onChange={setField("phone")}
-                        placeholder="06 XX XX XX XX"
-                        className={`${inputCls} text-right`}
-                      />
-                    </div>
-                  </div>
-
-                  <button type="submit" className="btn btn-primary w-full !px-4 !py-4 !text-[13px] sm:!text-sm">
-                    <MessageCircle className="h-5 w-5 shrink-0" />
-                    <span>احصل على نتيجة الفحص عبر واتساب</span>
-                  </button>
-
-                  <p className="flex items-center justify-center gap-2 text-center font-arabic text-[11px] text-walnut/60">
-                    <Lock className="h-3.5 w-3.5 shrink-0 text-copper" />
-                    سرية تامة لاسم مشروعك وفق القانون المغربي 09-08
-                  </p>
-                </form>
+                </div>
               </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
 
-      {/* 04. Comparaison */}
-      <section className="section-padding !py-12 sm:!py-20 bg-secondary/50 border-b border-border">
-        <div className="container-luxury max-w-5xl">
-          <div className="mx-auto mb-10 sm:mb-12 max-w-3xl text-center">
-            <span className="section-label mb-3">لماذا تختار ServiceMarque؟</span>
-            <h2 className="heading-display text-[26px] sm:text-4xl text-forest leading-[1.4] sm:leading-[1.35]">
-              الفرق بين الإيداع الفردي والإيداع عبر خبرائنا
-            </h2>
-            <p className="text-body mt-3 text-sm sm:text-base text-walnut/80">
-              السجل التجاري (Certificat Négatif) لا يحمي علامتك التجارية! الحماية القانونية تتم حصرياً عبر
-              تسجيل العلامة لدى OMPIC.
+              {/* Lead form */}
+              <div className="lg:col-span-5 scroll-mt-24" id="lead-form">
+                <div className="bg-white rounded-2xl p-5 pt-7 sm:p-8 shadow-2xl text-[#0f172a] border border-[#f1f5f9] relative">
+                  <div className="bg-[#f59e0b] text-white! text-xs font-extrabold uppercase px-3 py-1 rounded-full absolute -top-3 right-6 shadow">
+                    عـرض خـاص
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black text-[#1e3a8a] mb-2 text-center">
+                    احجز فحص علامتك المجاني الآن
+                  </h2>
+                  <p className="text-[#64748b] text-xs sm:text-sm text-center mb-6">
+                    أدخل معلوماتك وسيتصل بك مستشارنا القانوني خلال دقائق
+                  </p>
+
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    <div>
+                      <label htmlFor="fullName" className="block text-xs font-bold text-[#334155] mb-1">
+                        الاسم الكامل / اسم الشركة <span className="text-[#ef4444]">*</span>
+                      </label>
+                      <div className="relative">
+                        <User className="absolute right-3 top-3.5 h-4 w-4 text-[#94a3b8]" />
+                        <input
+                          id="fullName"
+                          type="text"
+                          required
+                          value={form.name}
+                          onChange={setField("name")}
+                          placeholder="مثال: يوسف العلمي / شركة النور"
+                          className={inputCls}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="phoneNumber" className="block text-xs font-bold text-[#334155] mb-1">
+                        رقم الهاتف (واتساب) <span className="text-[#ef4444]">*</span>
+                      </label>
+                      <div className="relative">
+                        <Phone className="absolute right-3 top-3.5 h-4 w-4 text-[#94a3b8]" />
+                        <input
+                          id="phoneNumber"
+                          type="tel"
+                          inputMode="tel"
+                          required
+                          dir="ltr"
+                          value={form.phone}
+                          onChange={setField("phone")}
+                          placeholder="06XXXXXXXX"
+                          className={`${inputCls} text-right`}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="brandName" className="block text-xs font-bold text-[#334155] mb-1">
+                        اسم العلامة التجارية / اللوغو <span className="text-[#ef4444]">*</span>
+                      </label>
+                      <div className="relative">
+                        <Tag className="absolute right-3 top-3.5 h-4 w-4 text-[#94a3b8]" />
+                        <input
+                          id="brandName"
+                          type="text"
+                          required
+                          value={form.brand}
+                          onChange={setField("brand")}
+                          placeholder="مثال: MyBrand / المتجر الذهبي"
+                          className={inputCls}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="city" className="block text-xs font-bold text-[#334155] mb-1">المدينة</label>
+                      <div className="relative">
+                        <MapPin className="absolute right-3 top-3.5 h-4 w-4 text-[#94a3b8]" />
+                        <input
+                          id="city"
+                          type="text"
+                          value={form.city}
+                          onChange={setField("city")}
+                          placeholder="الرباط، الدار البيضاء، طنجة..."
+                          className={inputCls}
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full bg-[#1e3a8a] hover:bg-[#1e3a8a] text-white! font-black text-base py-4 rounded-xl shadow-lg hover:shadow-[#1e3a8a]/30 transition flex items-center justify-center gap-2 mt-2"
+                    >
+                      <span>إرسال الطلب واستلام الاستشارة</span>
+                      <Send className="h-4 w-4" />
+                    </button>
+
+                    <p className="text-[11px] text-[#94a3b8] text-center flex items-center justify-center gap-1">
+                      <Lock className="h-3 w-3 shrink-0 text-[#059669]" />
+                      <span>بياناتك محمية بنسبة 100% وفق القوانين الجاري بها العمل</span>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Trust numbers */}
+        <section className="bg-white py-10 border-b border-[#e2e8f0]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-center">
+              {STATS.map((s) => (
+                <div key={s.l} className="p-4 rounded-xl bg-[#f8fafc] border border-[#f1f5f9]">
+                  <div className={`text-3xl sm:text-4xl font-black mb-1 ${s.c}`}>{s.v}</div>
+                  <div className="text-xs sm:text-sm font-bold text-[#475569]">{s.l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Client logos : défilement infini */}
+        <section className="py-10 bg-[#f8fafc] border-b border-[#e2e8f0] overflow-hidden">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p className="text-center text-xs font-bold text-[#64748b] uppercase tracking-widest mb-8">
+              علامات تجارية وثقت فينا لحماية اسمها
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-8 items-stretch">
-            <div className="rounded-[var(--radius-xl)] border border-border bg-white/85 p-5 sm:p-10">
-              <div className="mb-6 flex flex-col items-start gap-3 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-red-500/10 text-red-600">
-                    <TriangleAlert className="h-5 w-5" />
-                  </span>
-                  <h3 className="font-display text-lg sm:text-2xl font-bold text-walnut/85">الإيداع الفردي بدون خبرة</h3>
-                </div>
-                <span className="shrink-0 rounded-full bg-red-500/10 px-3 py-1 font-heading text-[11px] font-medium text-red-700">
-                  مخاطرة عالية
-                </span>
-              </div>
-              <ul className="space-y-4">
-                {INDIVIDUAL_POINTS.map((pt) => (
-                  <li key={pt} className="flex items-start gap-3.5">
-                    <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-500/10 text-red-600">
-                      <X className="h-3.5 w-3.5" />
+          <div className="relative w-full" dir="ltr">
+            {/* Dégradés sur les bords */}
+            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 sm:w-28 bg-gradient-to-r from-[#f8fafc] to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 sm:w-28 bg-gradient-to-l from-[#f8fafc] to-transparent" />
+
+            <div className="flex w-max gap-6 py-2 animate-marquee-rtl motion-reduce:animate-none hover:[animation-play-state:paused]">
+              {marqueeItems.map((item, idx) => (
+                <a
+                  key={`${item.id}-${idx}`}
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="rtl"
+                  onClick={() => track("brand_click", { brand_name: item.name })}
+                  className="group relative w-[220px] sm:w-[260px] shrink-0 overflow-hidden rounded-3xl bg-white border border-[#e2e8f0] shadow-sm hover:border-[#d97706]/60 hover:shadow-lg transition-all duration-300 flex flex-col"
+                >
+                  <div className="relative aspect-[4/3.6] w-full bg-[#f8fafc] flex items-center justify-center p-6 sm:p-8 overflow-hidden">
+                    {item.logoUrl ? (
+                      <img
+                        src={item.logoUrl}
+                        alt={item.name}
+                        loading="lazy"
+                        className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <span className="text-3xl sm:text-4xl font-black tracking-widest text-[#1e3a8a]/80 group-hover:text-[#d97706] transition-colors" dir="ltr">
+                        {item.logoType}
+                      </span>
+                    )}
+
+                    <span className="absolute top-3.5 left-3.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 border border-[#e2e8f0] text-[#1e3a8a] shadow-sm transition-all duration-300 group-hover:bg-[#1e3a8a] group-hover:text-white! group-hover:border-[#1e3a8a]">
+                      <ArrowUpLeft className="h-4 w-4" />
                     </span>
-                    <span className="font-arabic text-sm leading-relaxed text-walnut/80">{pt}</span>
-                  </li>
-                ))}
-              </ul>
+                  </div>
+
+                  <div className="border-t border-[#e2e8f0] bg-white px-5 py-4 text-center">
+                    <h3 className="text-sm font-bold tracking-wide text-[#1e3a8a] group-hover:text-[#d97706] transition-colors">
+                      {item.name}
+                    </h3>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Testimonials */}
+        <section className="py-16 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-14">
+              <span className="text-xs font-bold text-[#d97706] uppercase tracking-widest bg-[#fffbeb] px-3 py-1 rounded-full">
+                شهادات زبنائنا
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-[#1e3a8a] mt-3">أكثر من 500 مقاول حمى علامته معنا</h2>
+              <div className="flex items-center justify-center gap-2 mt-4">
+                <div className="flex text-[#fbbf24]">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="h-5 w-5 fill-current" />
+                  ))}
+                </div>
+                <span className="text-sm font-bold text-[#475569]">تقييم ممتاز من زبنائنا</span>
+              </div>
             </div>
 
-            <div className="relative overflow-hidden rounded-[var(--radius-xl)] border-2 border-copper bg-forest p-5 sm:p-10 text-ivory shadow-[var(--shadow-card)]">
-              <div className="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full bg-copper/20 blur-3xl" />
-              <div className="relative z-10">
-                <div className="mb-6 flex items-center justify-between gap-3 border-b border-ivory/15 pb-5">
-                  <div>
-                    <span className="mb-1 block font-heading text-[11px] text-copper">الخيار الآمن والمضمون</span>
-                    <h3 className="font-display text-lg sm:text-2xl font-bold">الإنابة عبر ServiceMarque</h3>
+            <div className="grid md:grid-cols-3 gap-6">
+              {TESTIMONIALS.map((t) => (
+                <div key={t.n} className="bg-[#f8fafc] rounded-2xl p-6 border border-[#f1f5f9] relative">
+                  <Quote className="absolute top-4 left-4 h-8 w-8 text-[#1e3a8a]/10" />
+                  <div className="flex text-[#fbbf24] mb-3">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="h-4 w-4 fill-current" />
+                    ))}
                   </div>
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-copper/40 bg-copper/20 text-copper">
-                    <ShieldCheck className="h-5 w-5" />
-                  </span>
+                  <p className="text-[#334155] text-sm leading-relaxed mb-4">&quot;{t.t}&quot;</p>
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-[#1e3a8a]/10 text-[#1e3a8a] rounded-full flex items-center justify-center font-black">
+                      {t.l}
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-[#1e293b]">{t.n}</div>
+                      <div className="text-xs text-[#64748b]">{t.r}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Risks */}
+        <section className="py-16 bg-[#f8fafc]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <h2 className="text-2xl sm:text-3xl font-black text-[#1e3a8a] mb-4">
+                لماذا يُعتبر تسجيل العلامة التجارية أمراً عاجلاً ومصيراً لشركتك؟
+              </h2>
+              <p className="text-[#475569] text-sm sm:text-base">
+                عدم حماية اسم مشروعك أو اللوغو الخاص بك يجعلك عرضة لمخاطر قانونية ومالية كبيرة قد تهدم جهود سنوات في لحظة.
+              </p>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+              {RISKS.map(({ icon: Icon, box, ic, t, d }) => (
+                <div key={t} className={`bg-white p-6 rounded-2xl border ${box} shadow-sm hover:shadow-md transition`}>
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${ic}`}>
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-lg font-bold text-[#0f172a] mb-2">{t}</h3>
+                  <p className="text-[#475569] text-sm leading-relaxed">{d}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Steps */}
+        <section className="py-16 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-14">
+              <span className="text-xs font-bold text-[#d97706] uppercase tracking-widest bg-[#fffbeb] px-3 py-1 rounded-full">
+                سهولة وسرعة الإجراءات
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-[#1e3a8a] mt-2">4 خطوات بسيطة لحماية علامتك التجارية</h2>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+              {STEPS.map((s, i) => (
+                <div key={s.t} className="relative bg-[#f8fafc] p-6 rounded-2xl border border-[#f1f5f9] text-center">
+                  <div
+                    className={`w-10 h-10 text-white! font-black text-lg rounded-full flex items-center justify-center mx-auto mb-4 ${
+                      i === STEPS.length - 1 ? "bg-[#059669]" : "bg-[#1e3a8a]"
+                    }`}
+                  >
+                    {i + 1}
+                  </div>
+                  <h3 className="text-base font-bold text-[#0f172a] mb-2">{s.t}</h3>
+                  <p className="text-xs text-[#475569] leading-relaxed">{s.d}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Services */}
+        <section className="py-16 bg-[#0f172a] text-white!">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <h2 className="text-2xl sm:text-3xl font-black text-[#fbbf24] mb-4">ما الذي يميّز خدمة Service Marque؟</h2>
+              <p className="text-[#cbd5e1] text-sm sm:text-base">
+                نحن نوفر لك حلولاً كاملة وموثوقة تغنيك عن الاستشارات المكلفة والمتاعب الإدارية.
+              </p>
+            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {SERVICES.map(({ icon: Icon, t, d }) => (
+                <div key={t} className="bg-[#1e293b]/80 p-6 rounded-2xl border border-[#334155]">
+                  <Icon className="h-7 w-7 text-[#fbbf24] mb-4" />
+                  <h3 className="text-lg font-bold text-white! mb-2">{t}</h3>
+                  <p className="text-[#cbd5e1] text-xs sm:text-sm leading-relaxed">{d}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Pricing */}
+        <section id="pricing" className="py-16 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <span className="text-xs font-bold text-[#1e3a8a] uppercase tracking-widest bg-[#eff6ff] px-3 py-1 rounded-full">
+                باقات شفافة وبسيطة
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-[#1e3a8a] mt-3">أسعار واضحة شاملة لرسوم OMPIC</h2>
+              <p className="text-[#64748b] text-sm mt-2">لا توجد مصاريف خفية. السعر يشمل أتعابنا والرسوم الرسمية للمكتب المغربي.</p>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-8">
+              {PACKAGES.map((p) => (
+                <div
+                  key={p.id}
+                  className={
+                    p.featured
+                      ? "bg-white rounded-3xl p-8 border-2 border-[#1e3a8a] shadow-2xl flex flex-col relative overflow-hidden transform md:-translate-y-4 md:scale-105 z-10"
+                      : "bg-white rounded-3xl p-8 border border-[#e2e8f0] shadow-sm hover:shadow-xl transition-all flex flex-col relative overflow-hidden group"
+                  }
+                >
+                  {p.featured && (
+                    <div className="absolute top-0 left-0 right-0 bg-[#1e3a8a] text-white! text-center text-[10px] font-black py-1 uppercase tracking-widest">
+                      الأكثر طلباً
+                    </div>
+                  )}
+                  <div className={`mb-6 ${p.featured ? "pt-4" : ""}`}>
+                    <h3 className="text-xl font-bold text-[#0f172a]">{p.name}</h3>
+                    <p className="text-[#64748b] text-xs mt-1">{p.sub}</p>
+                  </div>
+                  <div className="mb-8">
+                    <span className="text-4xl font-black text-[#1e3a8a]">{p.price}</span>{" "}
+                    <span className="text-[#64748b] font-bold">درهم</span>
+                    <div className="text-[10px] text-[#059669] font-bold mt-1 bg-[#ecfdf5] inline-block px-2 py-0.5 rounded">
+                      شاملة لرسوم OMPIC
+                    </div>
+                  </div>
+                  <ul className="space-y-4 mb-8 flex-grow">
+                    {p.features.map((f) => {
+                      const Icon = f.icon || Check;
+                      return (
+                        <li
+                          key={f.t}
+                          className={`flex items-start gap-3 text-sm ${
+                            f.off
+                              ? "text-[#cbd5e1] line-through"
+                              : f.bold
+                              ? "text-[#334155] font-bold"
+                              : "text-[#475569]"
+                          }`}
+                        >
+                          {!f.off && <Icon className={`mt-1 h-4 w-4 shrink-0 ${f.ic || "text-[#10b981]"}`} />}
+                          <span>{f.t}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <Wa
+                    text={p.msg}
+                    place={`pricing_${p.id}`}
+                    className={
+                      p.featured
+                        ? "w-full py-4 px-6 rounded-xl bg-[#1e3a8a] text-white! font-black text-center shadow-lg shadow-[#1e3a8a]/40 hover:bg-[#1e3a8a] transition"
+                        : "w-full py-3 px-6 rounded-xl border-2 border-[#1e3a8a] text-[#1e3a8a] font-bold text-center hover:bg-[#1e3a8a] hover:text-white! transition"
+                    }
+                  >
+                    {p.cta}
+                  </Wa>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Comparison */}
+        <section className="py-16 bg-[#f8fafc]">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <h2 className="text-2xl sm:text-3xl font-black text-[#1e3a8a] mb-3">التسجيل بنفسك أم مع خبراء سيرفيس مارك؟</h2>
+              <p className="text-[#475569] text-sm sm:text-base">
+                قارن بنفسك: أخطاء بسيطة قد تكلفك خسارة الرسوم وخسارة العلامة نفسها.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="bg-white rounded-2xl p-6 sm:p-8 border-2 border-[#fecaca] relative">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-12 h-12 bg-[#fee2e2] text-[#dc2626] rounded-xl flex items-center justify-center shrink-0">
+                    <UserX className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black text-[#1e293b]">التسجيل بنفسك (بنفسك)</h3>
+                    <p className="text-xs text-[#dc2626] font-bold">مخاطرة عالية</p>
+                  </div>
                 </div>
                 <ul className="space-y-4">
-                  {AGENCY_POINTS.map((pt) => (
-                    <li key={pt} className="flex items-start gap-3.5">
-                      <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-copper text-white">
-                        <Check className="h-3.5 w-3.5" />
-                      </span>
-                      <span className="font-arabic text-sm leading-relaxed text-ivory/95">{pt}</span>
+                  {DIY_POINTS.map((t) => (
+                    <li key={t} className="flex items-start gap-3 text-sm text-[#475569]">
+                      <X className="mt-1 h-4 w-4 shrink-0 text-[#ef4444]" />
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="bg-white rounded-2xl p-6 sm:p-8 border-2 border-[#6ee7b7] shadow-xl relative">
+                <div className="absolute -top-3 right-6 bg-[#059669] text-white! text-[10px] font-black px-3 py-1 rounded-full uppercase">
+                  الاختيار الذكي
+                </div>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-12 h-12 bg-[#d1fae5] text-[#059669] rounded-xl flex items-center justify-center shrink-0">
+                    <UserCheck className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black text-[#1e293b]">مع خبراء سيرفيس مارك</h3>
+                    <p className="text-xs text-[#059669] font-bold">راحة البال 100%</p>
+                  </div>
+                </div>
+                <ul className="space-y-4">
+                  {PRO_POINTS.map((t) => (
+                    <li key={t} className="flex items-start gap-3 text-sm text-[#334155] font-medium">
+                      <Check className="mt-1 h-4 w-4 shrink-0 text-[#10b981]" />
+                      <span>{t}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* 05. Tarifs */}
-      <section id="pricing" className="section-padding !py-12 sm:!py-20">
-        <div className="container-luxury">
-          <div className="mx-auto mb-12 sm:mb-14 max-w-3xl text-center">
-            <span className="section-label mb-3">تسعيرة شفافة بدون مفاجآت</span>
-            <h2 className="heading-display text-[26px] sm:text-4xl text-forest leading-[1.4] sm:leading-[1.35]">
-              باقات شاملة لأتعاب الوكالة ورسوم OMPIC
-            </h2>
-            <p className="text-body mt-3 text-sm sm:text-base text-walnut/80">
-              جميع الأسعار نهائية وتشمل الواجبات الإدارية والضريبية للمكتب المغربي للملكية الصناعية والتجارية.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-8 items-stretch">
-            {PACKAGES.map((p) => {
-              const dark = p.featured;
-              return (
-                <div
-                  key={p.id}
-                  className={
-                    dark
-                      ? "relative flex flex-col justify-between rounded-[var(--radius-xl)] border-2 border-copper bg-forest p-6 sm:p-8 text-ivory shadow-[var(--shadow-card)] lg:-translate-y-3"
-                      : "flex flex-col justify-between rounded-[var(--radius-xl)] border border-border bg-white p-6 sm:p-8 shadow-[var(--shadow-soft)]"
-                  }
-                >
-                  {dark && (
-                    <span className="absolute -top-3.5 right-6 rounded-full bg-copper px-4 py-1 font-heading text-[11px] font-bold text-white shadow">
-                      الأكثر اختياراً من الشركات
-                    </span>
-                  )}
-
-                  <div>
-                    <div className="mb-4 mt-1 flex items-center justify-between gap-2">
-                      <span
-                        className={`rounded-full px-3 py-1 font-heading text-[11px] font-medium ${
-                          dark ? "bg-ivory/10 text-copper" : "bg-secondary text-walnut"
-                        }`}
-                      >
-                        {p.tag}
-                      </span>
-                      <span className={`font-heading text-[11px] ${dark ? "text-ivory/50" : "text-walnut/40"}`}>{p.en}</span>
-                    </div>
-
-                    <h3 className={`font-display text-2xl font-bold ${dark ? "text-ivory" : "text-forest"}`}>{p.title}</h3>
-                    <p className={`font-arabic mt-1 text-xs ${dark ? "text-ivory/70" : "text-walnut/60"}`}>{p.desc}</p>
-
-                    <div className={`my-6 border-b pb-6 ${dark ? "border-ivory/10" : "border-border"}`}>
-                      <div className="flex items-baseline gap-1.5">
-                        <span className={`font-heading text-4xl font-bold ${dark ? "text-copper" : "text-forest"}`}>{p.price}</span>
-                        <span className={`font-arabic text-base font-semibold ${dark ? "text-ivory/80" : "text-walnut/70"}`}>درهم</span>
-                      </div>
-                      <span className={`font-arabic mt-1 block text-xs ${dark ? "text-ivory/70" : "text-accent-hover"}`}>
-                        شامل الرسوم والضرائب وواجبات OMPIC
-                      </span>
-                    </div>
-
-                    <ul className="mb-8 space-y-3">
-                      {p.features.map((f) => (
-                        <li
-                          key={f.t}
-                          className={`flex items-start gap-2.5 font-arabic text-sm leading-relaxed ${
-                            f.off ? "text-walnut/35 line-through" : dark ? "text-ivory/90" : "text-walnut/85"
-                          }`}
-                        >
-                          {f.off ? (
-                            <X className="mt-1 h-4 w-4 shrink-0" />
-                          ) : (
-                            <Check className={`mt-1 h-4 w-4 shrink-0 ${dark ? "text-copper" : "text-forest"}`} />
-                          )}
-                          <span>{f.t}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => selectPackage(p.value)}
-                    className={`btn w-full !py-3.5 !text-sm ${dark ? "btn-secondary" : "btn-outline"}`}
-                  >
-                    {p.cta}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 06. Étapes (séquence réelle) */}
-      <section className="section-padding !py-12 sm:!py-20 bg-secondary/50 border-y border-border">
-        <div className="container-luxury">
-          <div className="mx-auto mb-10 sm:mb-12 max-w-2xl text-center">
-            <span className="section-label mb-3">مسطرة سريعة 100% عن بعد</span>
-            <h2 className="heading-display text-[26px] sm:text-4xl text-forest leading-[1.4] sm:leading-[1.35]">
-              كيف نحمي علامتك في 4 خطوات بسيطة؟
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-            {STEPS.map(({ icon: Icon, title, text }, i) => (
-              <div
-                key={title}
-                className="group relative overflow-hidden rounded-[var(--radius-lg)] border border-border bg-white p-6 sm:p-7 shadow-[var(--shadow-soft)] transition-colors duration-300 hover:border-copper/60"
+            <div className="text-center mt-10">
+              <Wa
+                text={MSG.withUs}
+                place="comparison_cta"
+                className="inline-flex items-center justify-center gap-3 bg-[#10b981] hover:bg-[#059669] text-white! font-black text-base sm:text-lg px-6 sm:px-10 py-4 rounded-xl shadow-xl hover:shadow-[#10b981]/40 transition transform hover:scale-105 w-full sm:w-auto"
               >
-                <span className="pointer-events-none absolute -bottom-5 -left-2 select-none font-display text-[96px] font-bold leading-none text-forest/[0.04] transition-colors duration-500 group-hover:text-copper/[0.1]">
-                  0{i + 1}
-                </span>
-                <div className="relative z-10">
-                  <span
-                    className={`mb-5 flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] border ${
-                      i === STEPS.length - 1
-                        ? "border-copper bg-copper text-white"
-                        : "border-border bg-ivory text-copper"
-                    }`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="font-display mb-2 text-xl font-bold text-forest">{title}</h3>
-                  <p className="font-arabic text-sm leading-relaxed text-walnut/80">{text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 07. FAQ */}
-      <section className="section-padding !py-12 sm:!py-20">
-        <div className="container-luxury max-w-3xl">
-          <div className="mb-8 sm:mb-10 text-center">
-            <h2 className="heading-display text-[26px] sm:text-4xl text-forest leading-[1.4] sm:leading-[1.35]">
-              أسئلة شائعة حول تسجيل العلامات بالمغرب
-            </h2>
-            <p className="font-arabic mt-2 text-sm text-walnut/70">إجابات واضحة من مستشارينا القانونيين</p>
-          </div>
-
-          <div className="space-y-3">
-            {FAQS.map((item, i) => {
-              const open = openFaq === i;
-              return (
-                <div key={item.q} className="overflow-hidden rounded-[var(--radius-md)] border border-border bg-white">
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    onClick={() => setOpenFaq(open ? null : i)}
-                    className="flex w-full items-center justify-between gap-3 sm:gap-4 px-4 sm:px-5 py-4 text-right transition-colors hover:bg-ivory"
-                  >
-                    <span className="font-display text-base sm:text-lg font-bold leading-snug text-forest">{item.q}</span>
-                    <ChevronDown
-                      className={`h-5 w-5 shrink-0 text-copper transition-transform duration-300 ${open ? "rotate-180" : ""}`}
-                    />
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {open && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        <p className="text-body border-t border-border px-4 sm:px-5 py-4 text-[13px] sm:text-sm text-walnut/80">{item.a}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 08. CTA final */}
-      <section className="pb-16 sm:pb-24">
-        <div className="container-luxury">
-          <div className="relative overflow-hidden rounded-[var(--radius-xl)] border border-ivory/10 bg-forest p-6 py-10 sm:p-10 md:p-16 text-center text-ivory shadow-[var(--shadow-card)]">
-            <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-96 -translate-x-1/2 rounded-full bg-copper/25 blur-3xl" />
-            <div className="relative z-10 mx-auto max-w-2xl">
-              <h2 className="heading-display mb-4 text-2xl sm:text-4xl font-bold text-ivory leading-[1.45] sm:leading-[1.4]">
-                لا تنتظر حتى يسبقك منافس لتسجيل اسمك!
-              </h2>
-              <p className="font-arabic mb-8 text-sm sm:text-base leading-relaxed text-ivory/80">
-                تواصل مع مستشارينا الآن عبر واتساب أو اطلب الفحص المجاني لعلامتك التجارية في أقل من دقيقة.
-              </p>
-              <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <a href="#check-brand" className="btn btn-secondary group w-full sm:w-auto !px-6 sm:!px-8 !py-4 !text-sm">
-                  <span>ابدأ الفحص المجاني الآن</span>
-                  <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
-                </a>
-                <a
-                  href={waLink("السلام عليكم، أريد تسجيل علامتي التجارية")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn w-full sm:w-auto !px-6 sm:!px-8 !py-4 !text-sm border border-ivory/25 bg-ivory/10 text-ivory hover:bg-ivory/20"
-                >
-                  <MessageCircle className="h-4 w-4 text-copper" />
-                  <span>تحدث مع مستشار عبر واتساب</span>
-                </a>
-              </div>
+                <WhatsAppIcon className="h-7 w-7 shrink-0" />
+                <span>احمِ علامتك الآن - فحص مجاني</span>
+              </Wa>
+              <p className="text-xs text-[#64748b] mt-3">تظهر النتيجة في أقل من 24 ساعة</p>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 09. Footer */}
-      {/* RESPONSIVE: pb-24 sur mobile pour que le bouton WhatsApp flottant ne cache pas le texte */}
-      <footer className="border-t border-ivory/10 bg-black pt-8 pb-24 sm:py-8 text-xs text-ivory/60">
-        <div className="container-luxury flex flex-col items-center justify-between gap-4 sm:flex-row">
-          <div className="text-center sm:text-right">
-            <p className="font-arabic font-semibold leading-relaxed text-ivory">
-              © 2026 ServiceMarque المغرب — وكالة متخصصة في مواكبة حماية العلامات التجارية.
+        {/* FAQ */}
+        <section className="py-16 bg-white">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-2xl sm:text-3xl font-black text-[#1e3a8a] mb-2">
+                الأسئلة الأكثر تداولاً حول تسجيل العلامة التجارية
+              </h2>
+              <p className="text-[#64748b] text-sm">إجابات مباشرة عن كل ما تود معرفته قبل البدء في الإجراءات</p>
+            </div>
+            <div className="space-y-4">
+              {FAQS.map((f) => (
+                <details
+                  key={f.q}
+                  onToggle={(e) => e.currentTarget.open && track("faq_open", { question: f.q })}
+                  className="bg-[#f8fafc] p-5 rounded-xl border border-[#e2e8f0] group"
+                >
+                  <summary className="font-bold text-[#1e293b] cursor-pointer flex justify-between items-center gap-3 text-sm sm:text-base">
+                    <span>{f.q}</span>
+                    <ChevronDown className="h-4 w-4 shrink-0 text-[#94a3b8] group-open:rotate-180 transition" />
+                  </summary>
+                  <p className="mt-3 text-xs sm:text-sm text-[#475569] leading-relaxed border-t border-[#e2e8f0] pt-3">
+                    {f.a}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Bottom conversion banner */}
+        <section className="bg-gradient-to-r from-[#1e3a8a] to-[#1e3a8a] text-white! py-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 className="text-2xl sm:text-4xl font-black mb-4">كل يوم تأخير = فرصة لمنافس يسجل اسمك قبلك!</h2>
+            <p className="text-[#e2e8f0] text-base max-w-2xl mx-auto mb-4">
+              فحص الأسبقية مجاني الآن لفترة محدودة. تُعطى الحماية القانونية من يوم وساعة الإيداع — كلما أسرعت، كنت أأمن.
             </p>
-            <p className="font-arabic mt-1">الرباط • الدار البيضاء، المغرب | الإثنين - الجمعة: 09:00 - 18:00</p>
+            <div className="inline-flex items-center gap-2 bg-[#f59e0b]/20 border border-[#fbbf24]/40 text-[#fcd34d] text-xs sm:text-sm font-bold px-4 py-2 rounded-full mb-8">
+              <Flame className="h-4 w-4 shrink-0" />
+              <span>عرض الشهر: استشارة قانونية + فحص أولي = 0 درهم</span>
+            </div>
+            <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-4 items-center">
+              <Wa
+                text={MSG.register}
+                place="bottom_banner"
+                className="bg-[#10b981] hover:bg-[#059669] text-white! font-black text-lg px-8 sm:px-10 py-5 rounded-2xl shadow-2xl hover:shadow-[#10b981]/50 transition transform hover:scale-105 flex items-center gap-3 w-full sm:w-auto sm:min-w-[340px] justify-center"
+              >
+                <WhatsAppIcon className="h-9 w-9 shrink-0" />
+                <span className="text-right leading-tight">
+                  تحدث مع مستشار قانوني الآن
+                  <span className="block text-xs font-bold text-[#d1fae5]">متاح الآن - جواب في دقائق</span>
+                </span>
+              </Wa>
+              <Tel
+                place="bottom_banner"
+                className="bg-white/10 hover:bg-white/20 text-white! border-2 border-white/30 font-bold text-lg px-8 py-5 rounded-2xl transition flex items-center justify-center gap-3 w-full sm:w-auto"
+              >
+                <Phone className="h-5 w-5 text-[#fbbf24]" />
+                <span>{PHONE_LABEL}</span>
+              </Tel>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-arabic">
-            <a href="https://servicemarque.ma/privacy" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-ivory">
-              سياسة الخصوصية (قانون 09-08)
-            </a>
-            <span aria-hidden>•</span>
-            <a href="https://servicemarque.ma/" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-ivory">
-              الموقع الرئيسي
-            </a>
+        </section>
+
+        {/* Footer */}
+        <footer className="bg-[#020617] text-[#94a3b8] py-8 pb-24 sm:pb-8 border-t border-[#1e293b] text-xs">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-right">
+            <div>
+              <p className="font-bold text-[#e2e8f0]">ServiceMarque.ma - سيرفيس مارك لحماية الملكية الصناعية بالمغرب</p>
+              <p className="text-[11px] mt-1">الرباط - الدار البيضاء، المملكة المغربية | هاتف: {PHONE_TEL}</p>
+            </div>
+            <p>© 2026 جميع الحقوق محفوظة لـ ServiceMarque.ma</p>
           </div>
-        </div>
-      </footer>
+        </footer>
 
-      {/* Bouton WhatsApp flottant */}
-      <WhatsAppButton />
-
-      {/* Modale de confirmation */}
-      <AnimatePresence>
-        {modalOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setModalOpen(false)}
-            className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-forest/60 p-4 backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
+        {/* Floating WhatsApp */}
+        <div className="fixed bottom-5 left-5 z-50 flex items-center gap-2">
+          <Wa
+            text={MSG.register}
+            place="floating_button"
+            className="pulse-whatsapp bg-[#10b981] hover:bg-[#059669] text-white! rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-2 transition"
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.25 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-[var(--radius-xl)] bg-ivory p-6 sm:p-8 text-center shadow-[var(--shadow-card)]"
-            >
-              <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-forest text-copper">
-                <CircleCheck className="h-7 w-7" />
-              </span>
-              <h3 className="heading-display text-xl sm:text-2xl text-forest">تم فتح محادثة واتساب مع المستشار</h3>
-              <p className="text-body mt-2 text-sm text-walnut/80">
-                تم تجهيز بيانات علامتك التجارية. اضغط على «إرسال» في واتساب للحصول على نتيجة الفحص فوراً.
-              </p>
-              <button type="button" onClick={() => setModalOpen(false)} className="btn btn-primary mt-6 w-full">
-                حسناً
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </main>
+            <WhatsAppIcon className="h-6 w-6" />
+            <span className="hidden sm:block text-sm font-black">فحص مجاني</span>
+          </Wa>
+        </div>
+      </div>
+    </>
   );
 }
